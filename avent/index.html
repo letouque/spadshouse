@@ -284,6 +284,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
 }
 @media (prefers-reduced-motion:reduce){.bulb,.cell.ready .door,.jackpot::after{animation:none}.door{transition:none}}
 #admDraws tr.choix select{width:100%;min-width:0;font-size:.78em;padding:3px 2px;display:block;margin:2px 0}#admDraws tr.choix td{padding-left:3px;padding-right:3px}#admDraws tr.choix td:nth-child(2){width:24%}#admDraws tr.choix td:nth-child(3){width:30%}#admDraws tr.choix td:nth-child(6){width:24%}
+.jpnoms{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:.85em}
 </style>
 </head>
 <body>
@@ -325,12 +326,12 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
       <h2>Comment participer</h2>
       <p id="howto"></p>
       <ul class="rules">
-        <li>🌙 <b>Chaque nuit à minuit</b>, la case du jour s'ouvre en direct avec un mini-jeu : Grand Prix des rennes, chaises musicales du sapin, pêche sur glace, banquise ou coupe de sapin. Le vainqueur remporte un lot tiré au hasard.</li>
+        <li>🌙 <b>Chaque nuit à minuit</b>, du 1er au 24, la case du jour s'ouvre en direct avec un mini-jeu : Grand Prix des rennes, chaises musicales du sapin, pêche sur glace, banquise ou coupe de sapin. Le vainqueur remporte un lot tiré au hasard.</li>
         <li>⏪ <b>Tu as raté le direct ?</b> Ouvre la case toi-même : tu peux regarder le jeu ou voir directement le résultat.</li>
         <li>🔁 <b>Chacun son tour</b> : personne ne regagne tant que tous les inscrits n'ont pas gagné une première fois. Au 2e tour, ceux qui ont eu les plus petits lots ont plus de chances.</li>
         <li>🎁 <b>Tous les participants</b> reçoivent aussi un petit cadeau (nourriture, objet de maison…) pour chaque jour où ils sont inscrits.</li>
         <li>📬 <b>Courriers les 5, 10, 15, 20 et 25 décembre</b> : chacun reçoit ses petits cadeaux des derniers jours, et les gagnants leur lot.</li>
-        <li>💰 <b>Le 25</b>, animation spéciale : le jackpot des sous-marins est partagé entre tous les inscrits.</li>
+        <li>💰 <b>Le 25, c'est le jackpot de Noël : tout le monde gagne !</b> Pas de tirage ce jour-là : le jackpot des sous-marins est partagé à parts égales entre tous les inscrits.</li>
       </ul>
       <h2 style="margin-top:14px">Inscrits <span id="nbInscrits" class="muted"></span></h2>
       <div class="chips" id="inscrits"></div>
@@ -580,6 +581,7 @@ function realOpenDay() {
 }
 const openDay = () => simDay ?? realOpenDay();
 
+const jackpotLot = c => c.lots.findIndex(l => /jackpot/i.test(l.nom || ''));
 function computeDraws(c, upto) {
   const res = {};
   const lotsLeft = c.lots.map((_, i) => i);
@@ -589,10 +591,13 @@ function computeDraws(c, upto) {
   const median = known.length ? known[Math.floor(known.length / 2)] : 1;
   const valeur = i => (+(c.lots[i] || {}).prix || 0) || median;
   const gains = {}, choix = c.choix || {};
+  // Le 25 : jackpot de Noël, tout le monde gagne. Le lot « Jackpot… » lui est réservé.
+  const jl = jackpotLot(c); if (jl >= 0 && lotsLeft.includes(jl)) lotsLeft.splice(lotsLeft.indexOf(jl), 1);
   for (let d = 1; d <= upto; d++) {
     const f = c.figes[d];
     const dateD = `${c.annee}-12-${pad(d)}`;
     const eligible = [...new Set(c.inscrits.filter(p => p.date < dateD).map(p => p.nom))].sort((a, b) => a.localeCompare(b, 'fr'));
+    if (d === 25) { res[d] = { jackpot: true, gagnant: 'Tout le monde !', lot: jl >= 0 ? jl : null, tour: 0, pool: eligible, fige: !!f }; continue; }
     if (f) {
       if (f.vide) { res[d] = { vide: true, fige: true }; continue; }
       if (f.tour > tour) { tour = f.tour; won = new Set(); }
@@ -632,7 +637,7 @@ function freezePast(c) {
   for (let d = 1; d <= real; d++) {
     if (c.figes[d]) continue;
     const r = draws[d];
-    c.figes[d] = r.vide ? { vide: true } : { gagnant: r.gagnant, lot: r.lot, tour: r.tour };
+    c.figes[d] = r.jackpot ? { jackpot: true } : r.vide ? { vide: true } : { gagnant: r.gagnant, lot: r.lot, tour: r.tour };
   }
   if (real >= 25 && !c.jackpot.beneficiaires) c.jackpot.beneficiaires = jpBeneficiaires(c);
 }
@@ -782,7 +787,7 @@ function render() {
         setTimeout(() => showDraw(d, r, 'direct'), 650);
         setTimeout(render, 900);
       };
-      if (!r || r.vide) { direct(); return; }
+      if (!r || r.vide || r.jackpot) { direct(); return; }
       askOpen(d, () => launchLive(d, simulating()), direct);
     });
     if (isOpen) {
@@ -807,7 +812,7 @@ function render() {
   if (!pal.children.length) pal.innerHTML = '<li class="muted">Les premiers gagnants apparaîtront ici à partir du 1er décembre.</li>';
 
   $('#howto').textContent = data.messageInscription;
-  const winners = new Set(Object.values(draws).filter(r => r && !r.vide).map(r => r.gagnant));
+  const winners = new Set(Object.values(draws).filter(r => r && !r.vide && !r.jackpot).map(r => r.gagnant));
   const names = [...new Set(data.inscrits.map(p => p.nom))].sort((a, b) => a.localeCompare(b, 'fr'));
   $('#nbInscrits').textContent = `(${names.length})`;
   $('#inscrits').innerHTML = names.length
@@ -824,13 +829,28 @@ function showDraw(d, r, mode, onDone) {
   const live = mode === 'live' || mode === 'reveal', animate = !!mode;
   const nm = $('#mName'), prize = $('#mPrize'), note = $('#mNote');
   $('#mDay').textContent = `${d} décembre`;
-  const mr = $('#mReplay'); mr.hidden = !r || r.vide || !!race;
+  const mr = $('#mReplay'); mr.hidden = !r || r.vide || r.jackpot || !!race;
   mr.onclick = () => { $('#ov').classList.remove('show'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) startGame(d, r, () => showDraw(d, r, false), simulating()); };
   clearTimeout(spinTimer); prize.classList.remove('show'); prize.innerHTML = ''; note.textContent = '';
   const C = data.cadeaux[d - 1], cadHtml = C && C.nom ? `<div class="cadeau">${C.icone ? `<img src="${esc(C.icone)}" alt="" width="40" height="40">` : ''}<div><small>Cadeau du jour pour tous les inscrits</small><b>${esc(C.nom)}</b></div></div>` : '';
   $('#mBasic').innerHTML = '';
   $('#ov').classList.add('show'); $('#mClose').focus();
   if (!r || r.vide) { $('#mBasic').innerHTML = ''; prize.innerHTML = cadHtml; prize.classList.add('show'); $('#mSub').textContent = ''; nm.textContent = 'Pas de tirage'; note.textContent = "Il n'y avait aucun inscrit (ou plus aucun lot) ce jour-là."; return; }
+  if (r.jackpot) {
+    const total = jpTotal(data), ben = jpBeneficiaires(data), part = ben.length ? Math.floor(total / ben.length) : 0;
+    const L = r.lot != null ? lot(r.lot) : null;
+    $('#mSub').textContent = 'Jackpot de Noël : aujourd’hui…';
+    nm.classList.remove('spin'); nm.textContent = 'Tout le monde gagne !';
+    prize.innerHTML = `<div class="special"><div class="ribbon">★ Jackpot de Noël ★</div>` + (L && L.desc ? `<div class="desc">${esc(L.desc)}</div>` : '')
+      + `<div class="jpmodal">💰 Le jackpot des sous-marins est partagé entre tous les inscrits :<div class="jp-total">${fmt(total)}<small>gils</small></div>soit <b>${fmt(part)} gils</b> pour chacun des ${ben.length} inscrits !</div>`
+      + `<div class="jpnoms">${ben.map(n => `<span class="chip">${esc(n)}</span>`).join(' ')}</div></div>`;
+    prize.classList.add('show'); $('#mBasic').innerHTML = cadHtml;
+    note.textContent = 'Envoi par courrier le 25 décembre. Joyeux Noël à tous les SPADS !';
+    if (animate) confetti();
+    if (live) jingle();
+    if (onDone) onDone();
+    return;
+  }
   $('#mSub').textContent = 'Le gagnant du jour est…';
   const L = lot(r.lot), u = imgUrl(L);
   const finish = () => {
@@ -838,10 +858,6 @@ function showDraw(d, r, mode, onDone) {
     prize.innerHTML = `<div class="special"><div class="ribbon">★ Cadeau spécial ★</div>` + (u ? `<img src="${esc(u)}" alt="${esc(L.nom)}">` : '') + `<div><span class="lot">🎁 ${esc(L.nom)}</span></div>` + (L.desc ? `<div class="desc">${esc(L.desc)}</div>` : '') + `</div>`;
     prize.classList.add('show'); $('#mBasic').innerHTML = cadHtml;
     note.textContent = r.tour > 1 ? `Tous les inscrits avaient déjà gagné : ${r.tour}e tour de tirage !` : 'Félicitations !';
-    if (d === 25) {
-      const total = jpTotal(data), ben = jpBeneficiaires(data), part = ben.length ? Math.floor(total / ben.length) : 0;
-      prize.insertAdjacentHTML('beforeend', `<div class="jpmodal">🎉 Et le jackpot des sous-marins pour tout le monde :<div class="jp-total">${fmt(total)}<small>gils</small></div>soit <b>${fmt(part)} gils</b> pour chacun des ${ben.length} inscrits !</div>`);
-    }
     if (animate) confetti();
     if (live) jingle();
     if (onDone) onDone();
@@ -2696,7 +2712,7 @@ function launchLive(d, test) {
     if (c) { c.classList.remove('open'); c.classList.add('ready'); void c.offsetWidth; c.classList.remove('ready'); c.classList.add('open'); }
   };
   const reveal = () => showDraw(d, r, 'reveal', () => { if (liveReveal) liveReveal(); });
-  if (!r || r.vide || matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(reveal, 500);
+  if (!r || r.vide || r.jackpot || matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(reveal, 500);
   else setTimeout(() => startGame(d, r, reveal, test), 300);
 }
 setInterval(() => {
@@ -2833,6 +2849,7 @@ function renderAdmin() {
   const all = computeDraws(data, 25), real = realOpenDay();
   $('#admDraws').innerHTML = Array.from({ length: 25 }, (_, i) => {
     const d = i + 1, r = all[d], past = d <= real, st = past ? '' : ' style="opacity:.6"';
+    if (r && r.jackpot) return `<tr${st}><td>${d}${past ? ' 🔒' : ''}</td><td colspan="2"><b>🎉 Tout le monde gagne</b> · ${r.lot != null ? esc(lot(r.lot).nom) : 'jackpot des sous-marins'}</td><td>${fmtM(jpTotal(data))}</td><td></td><td class="muted">Pas de jeu</td></tr>`;
     if (!past) return choixRow(d, r);
     if (!r || r.vide) return `<tr${st}><td>${d} 🔒</td><td colspan="4" class="muted">Pas de tirage</td><td>${esc(gameLabel(d))}</td></tr>`;
     return `<tr${st}><td>${d} 🔒</td><td>${esc(r.gagnant)}</td><td>${esc(lot(r.lot).nom)}</td><td>${+lot(r.lot).prix ? fmtM(lot(r.lot).prix) : '?'}</td><td>${r.tour}</td><td>${esc(gameLabel(d))}</td></tr>`;
