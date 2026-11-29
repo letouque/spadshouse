@@ -1217,5 +1217,10 @@
   "liens": {
     "Kami": "Kami Sana",
     "Felonia": "Felonia Draconys"
+  },
+  "choix": {
+    "25": {
+      "lot": 24
+    }
   }
 }
