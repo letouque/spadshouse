@@ -1219,6 +1219,9 @@
     "Felonia": "Felonia Draconys"
   },
   "choix": {
+    "1": {
+      "lot": 12
+    },
     "25": {
       "lot": 24
     }
