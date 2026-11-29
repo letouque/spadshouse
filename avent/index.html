@@ -283,6 +283,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
   .jp-item svg{width:24px;height:24px}
 }
 @media (prefers-reduced-motion:reduce){.bulb,.cell.ready .door,.jackpot::after{animation:none}.door{transition:none}}
+#admDraws tr.choix select{width:100%;min-width:0;font-size:.78em;padding:3px 2px;display:block;margin:2px 0}#admDraws tr.choix td{padding-left:3px;padding-right:3px}#admDraws tr.choix td:nth-child(2){width:24%}#admDraws tr.choix td:nth-child(3){width:30%}#admDraws tr.choix td:nth-child(6){width:24%}
 </style>
 </head>
 <body>
@@ -418,8 +419,8 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
     <p class="muted" id="jpInfo"></p>
   </div>
   <div class="pane" id="pTirages">
-    <p class="muted">Résultats calculés jusqu'au 25 avec les inscrits actuels. 🔒 = jour passé, résultat définitif. Les jours à venir peuvent encore changer si des inscrits s'ajoutent.</p>
-    <table><thead><tr><th>Jour</th><th>Gagnant</th><th>Lot</th><th>Valeur</th><th>Tour</th><th>Jeu</th></tr></thead><tbody id="admDraws"></tbody></table>
+    <p class="muted">🔒 = jour passé, résultat définitif. Pour les jours à venir, choisis le gagnant, le lot, le jeu et le circuit, ou laisse 🎲 Hasard : le tirage au sort décide (le nom affiché peut encore changer si des inscrits s'ajoutent). Un gagnant ou un lot choisi pour un jour est retiré du hasard des autres jours. Le jeu est mis en scène pour que le gagnant choisi gagne.</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Jour</th><th>Gagnant</th><th>Lot</th><th>Valeur</th><th>Tour</th><th>Jeu / circuit</th></tr></thead><tbody id="admDraws"></tbody></table></div>
     <div class="row" style="margin-top:12px"><select id="testGame" aria-label="Jeu du test"><option value="">Jeu du jour</option><option value="gp">Grand Prix</option><option value="chaises">Chaises musicales</option><option value="peche">Pêche sur glace</option><option value="banquise">Banquise</option><option value="bucheron">Coupe de sapin</option><option value="solo">Tableau « tout seul »</option></select> <select id="testCirc" aria-label="Circuit du test"><option value="">Circuit du jour</option><option value="foret">Forêt enneigée</option><option value="atelier">Atelier du Père Noël</option><option value="montagne">Chalet de montagne</option><option value="village">Village de Noël</option><option value="lac">Lac gelé</option></select> <button class="btn small green" id="testLive">🏁 Tester le direct</button> <button class="btn small ghost" id="resetOpened">Refermer mes cases (vraie date)</button></div>
   </div>
   <div class="pane" id="pPhrases">
@@ -531,7 +532,7 @@ function normalize(d) {
     return o;
   });
   d.cadeaux = Array.from({ length: 25 }, (_, i) => Object.assign({ nom: '', icone: '' }, (d.cadeaux || [])[i] || {}));
-  d.figes = d.figes || {}; d.inscrits = d.inscrits || []; d.portraits = d.portraits || {}; d.coups = d.coups || {}; d.phrases = d.phrases || {}; d.liens = d.liens || {}; d.membres = d.membres || [];
+  d.figes = d.figes || {}; d.inscrits = d.inscrits || []; d.portraits = d.portraits || {}; d.coups = d.coups || {}; d.phrases = d.phrases || {}; d.liens = d.liens || {}; d.membres = d.membres || []; d.choix = d.choix || {};
   if (!d.jackpot || !Array.isArray(d.jackpot.items)) d.jackpot = { maj: '', items: JACKPOT_DEFAUT.map(x => ({ ...x })) };
   return d;
 }
@@ -587,7 +588,7 @@ function computeDraws(c, upto) {
   const known = c.lots.map(l => +l.prix || 0).filter(v => v > 0).sort((a, b) => a - b);
   const median = known.length ? known[Math.floor(known.length / 2)] : 1;
   const valeur = i => (+(c.lots[i] || {}).prix || 0) || median;
-  const gains = {};
+  const gains = {}, choix = c.choix || {};
   for (let d = 1; d <= upto; d++) {
     const f = c.figes[d];
     const dateD = `${c.annee}-12-${pad(d)}`;
@@ -602,16 +603,25 @@ function computeDraws(c, upto) {
     let pool = eligible.filter(n => !won.has(n));
     if (!pool.length) { tour++; won = new Set(); pool = eligible.slice(); }
     const rng = mulberry32(cyrb53(c.graine + '|jour|' + d));
+    // Choix de l'admin : gagnant et lot imposés pour ce jour ; ceux imposés pour un jour suivant sont réservés et sortent du hasard.
+    const ch = choix[d] || {}, plus = Object.entries(choix).filter(([k]) => +k > d && +k <= 25 && !c.figes[k]).map(([, v]) => v);
+    const resG = new Set(plus.map(v => v.gagnant).filter(Boolean)), resL = new Set(plus.map(v => v.lot).filter(v => v != null && v !== ''));
     let gagnant;
-    if (tour === 1) gagnant = pool[Math.floor(rng() * pool.length)];
+    if (ch.gagnant && eligible.includes(ch.gagnant)) { gagnant = ch.gagnant; if (!pool.includes(gagnant)) pool.push(gagnant); }
     else {
-      const plancher = median / 10;
-      const w = pool.map(n => 1 / Math.max(gains[n] || 0, plancher));
-      let x = rng() * w.reduce((a, b) => a + b, 0), k = 0;
-      while (k < pool.length - 1 && (x -= w[k]) > 0) k++;
-      gagnant = pool[k];
+      const cand = pool.filter(n => !resG.has(n)), P = cand.length ? cand : pool;
+      if (tour === 1) gagnant = P[Math.floor(rng() * P.length)];
+      else {
+        const plancher = median / 10;
+        const w = P.map(n => 1 / Math.max(gains[n] || 0, plancher));
+        let x = rng() * w.reduce((a, b) => a + b, 0), k = 0;
+        while (k < P.length - 1 && (x -= w[k]) > 0) k++;
+        gagnant = P[k];
+      }
     }
-    const lot = lotsLeft.splice(Math.floor(rng() * lotsLeft.length), 1)[0];
+    let lot;
+    if (ch.lot != null && ch.lot !== '' && lotsLeft.includes(+ch.lot)) lot = lotsLeft.splice(lotsLeft.indexOf(+ch.lot), 1)[0];
+    else { const libres = lotsLeft.filter(i => !resL.has(i)), L = libres.length ? libres : lotsLeft; lot = L[Math.floor(rng() * L.length)]; lotsLeft.splice(lotsLeft.indexOf(lot), 1); }
     won.add(gagnant); gains[gagnant] = (gains[gagnant] || 0) + valeur(lot); res[d] = { gagnant, lot, tour, pool: pool.slice() };
   }
   return res;
@@ -891,6 +901,8 @@ const CIRCUITS = {
 };
 const CIRCUIT_IDS = Object.keys(CIRCUITS);
 function circuitFor(d) {
+  const ch = ((data && data.choix) || {})[d];
+  if (ch && CIRCUITS[ch.circuit]) return ch.circuit;
   const rng = mulberry32(cyrb53((data.graine || '') + '|circuits'));
   let prev = -1;
   for (let k = 1; k <= d; k++) { let i; do { i = Math.floor(rng() * CIRCUIT_IDS.length); } while (i === prev); prev = i; }
@@ -1385,6 +1397,8 @@ const GAME_IDS = Object.keys(GAMES);
 let testGame = '';
 const gameLabel = d => { const g = gameFor(d); return g === 'gp' ? `🏁 ${CIRCUITS[circuitFor(d)].nom}` : { chaises: '🎵 Chaises', peche: '🎣 Pêche', banquise: '🧊 Banquise', bucheron: '🪓 Coupe de sapin' }[g]; };
 function gameFor(d) {
+  const ch = ((data && data.choix) || {})[d];
+  if (ch && GAMES[ch.jeu]) return ch.jeu;
   if (d >= 25) return 'gp';
   const rng = mulberry32(cyrb53((data.graine || '') + '|jeux'));
   let prev = -1;
@@ -2819,11 +2833,36 @@ function renderAdmin() {
   const all = computeDraws(data, 25), real = realOpenDay();
   $('#admDraws').innerHTML = Array.from({ length: 25 }, (_, i) => {
     const d = i + 1, r = all[d], past = d <= real, st = past ? '' : ' style="opacity:.6"';
-    if (!r || r.vide) return `<tr${st}><td>${d}${past ? ' 🔒' : ''}</td><td colspan="4" class="muted">Pas de tirage</td><td>${esc(gameLabel(d))}</td></tr>`;
-    return `<tr${st}><td>${d}${past ? ' 🔒' : ''}</td><td>${esc(r.gagnant)}</td><td>${esc(lot(r.lot).nom)}</td><td>${+lot(r.lot).prix ? fmtM(lot(r.lot).prix) : '?'}</td><td>${r.tour}</td><td>${esc(gameLabel(d))}</td></tr>`;
+    if (!past) return choixRow(d, r);
+    if (!r || r.vide) return `<tr${st}><td>${d} 🔒</td><td colspan="4" class="muted">Pas de tirage</td><td>${esc(gameLabel(d))}</td></tr>`;
+    return `<tr${st}><td>${d} 🔒</td><td>${esc(r.gagnant)}</td><td>${esc(lot(r.lot).nom)}</td><td>${+lot(r.lot).prix ? fmtM(lot(r.lot).prix) : '?'}</td><td>${r.tour}</td><td>${esc(gameLabel(d))}</td></tr>`;
   }).join('');
+  $('#admDraws').querySelectorAll('[data-ch]').forEach(sel => sel.onchange = () => mutate(dd => {
+    const day = +sel.dataset.d, k = sel.dataset.ch, c = dd.choix[day] = dd.choix[day] || {};
+    if (sel.value === '') delete c[k]; else c[k] = k === 'lot' ? +sel.value : sel.value;
+    if (k === 'jeu' && c.jeu && c.jeu !== 'gp') delete c.circuit;
+    if (!Object.keys(c).length) delete dd.choix[day];
+  }));
 }
 
+// Ligne d'un jour à venir : chaque menu propose « Auto » (le tirage au sort décide) ou un choix imposé.
+function choixRow(d, r) {
+  const ch = data.choix[d] || {}, dateD = `${data.annee}-12-${pad(d)}`;
+  const elig = [...new Set(data.inscrits.filter(p => p.date < dateD).map(p => p.nom))].sort((a, b) => a.localeCompare(b, 'fr'));
+  const opt = (v, txt, cur) => `<option value="${esc(v)}" ${String(cur ?? '') === String(v) ? 'selected' : ''}>${esc(txt)}</option>`;
+  const auto = (txt, on) => `<option value="" ${on ? 'selected' : ''}>🎲 ${esc(txt)}</option>`;
+  const vide = !r || r.vide, forced = k => ch[k] != null && ch[k] !== '';
+  const autoG = !forced('gagnant') && !vide ? r.gagnant : '—', autoL = !forced('lot') && !vide ? lot(r.lot).nom : '—';
+  const pris = new Set(Object.entries(data.choix).filter(([k, v]) => +k !== d && v.lot != null).map(([, v]) => +v.lot));
+  const selG = `<select data-ch="gagnant" data-d="${d}" aria-label="Gagnant du ${d}">${auto(forced('gagnant') ? 'Hasard' : autoG, !forced('gagnant'))}${elig.map(n => opt(n, n, ch.gagnant)).join('')}</select>`;
+  const selL = `<select data-ch="lot" data-d="${d}" aria-label="Lot du ${d}">${auto(forced('lot') ? 'Hasard' : autoL, !forced('lot'))}${data.lots.map((l, i) => opt(i, `${i + 1}. ${l.nom}${pris.has(i) ? ' (déjà choisi)' : ''}`, ch.lot)).join('')}</select>`;
+  const jeuAuto = GAMES[ch.jeu] ? '' : gameLabel(d);
+  const selJ = `<select data-ch="jeu" data-d="${d}" aria-label="Jeu du ${d}">${auto(GAMES[ch.jeu] ? 'Hasard' : jeuAuto, !GAMES[ch.jeu])}${GAME_IDS.map(g => opt(g, GAMES[g], ch.jeu)).join('')}</select>`;
+  const selC = gameFor(d) === 'gp' ? `<select data-ch="circuit" data-d="${d}" aria-label="Circuit du ${d}">${auto(CIRCUITS[ch.circuit] ? 'Hasard' : CIRCUITS[circuitFor(d)].nom, !CIRCUITS[ch.circuit])}${CIRCUIT_IDS.map(c => opt(c, CIRCUITS[c].nom, ch.circuit)).join('')}</select>` : '';
+  const warn = forced('gagnant') && (vide || r.gagnant !== ch.gagnant) ? ' <span title="Pas inscrit à temps pour ce jour">⚠️</span>' : '';
+  const val = !vide && +lot(r.lot).prix ? fmtM(lot(r.lot).prix) : '?';
+  return `<tr class="choix"><td>${d}</td><td>${selG}${warn}</td><td>${selL}</td><td>${vide ? '' : val}</td><td>${vide ? '' : r.tour}</td><td>${selJ}${selC}</td></tr>`;
+}
 function persoSelect(nom) {
   const cur = (data.liens || {})[nom] || '', auto = membreAuto(nom);
   const opts = (data.membres || []).slice().sort((a, b) => a[0].localeCompare(b[0], 'fr')).map(m => `<option value="${esc(m[0])}" ${cur === m[0] ? 'selected' : ''}>${esc(m[0])}</option>`).join('');
