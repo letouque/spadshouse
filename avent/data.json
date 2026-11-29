@@ -678,7 +678,7 @@
   ],
   "figes": {},
   "jackpot": {
-    "maj": "2026-11-29T22:28:13.300Z",
+    "maj": "2026-11-29T22:28:16.978Z",
     "items": [
       {
         "nom": "Anneau de récupération",
@@ -720,7 +720,7 @@
         "type": "bracelet",
         "luxe": true,
         "prix": 28500,
-        "qte": 47
+        "qte": 66
       },
       {
         "nom": "Boucle d'oreille de récupération luxueuse",
