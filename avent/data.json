@@ -1220,7 +1220,8 @@
   },
   "choix": {
     "1": {
-      "lot": 12
+      "lot": 12,
+      "gagnant": "Felonia"
     },
     "25": {
       "lot": 24
