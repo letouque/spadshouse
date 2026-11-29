@@ -678,14 +678,14 @@
   ],
   "figes": {},
   "jackpot": {
-    "maj": "2026-11-24T22:53:22.203Z",
+    "maj": "2026-11-29T22:27:47.064Z",
     "items": [
       {
         "nom": "Anneau de récupération",
         "type": "anneau",
         "luxe": false,
         "prix": 8000,
-        "qte": 68
+        "qte": 92
       },
       {
         "nom": "Bracelet de récupération",
