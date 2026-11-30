@@ -359,7 +359,7 @@
     },
     {
       "nom": "Lot de montures cosmiques",
-      "desc": "",
+      "desc": "Clef d'activation d'arme blindée cosmique",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026014_hr1.tex",
       "prix": 4190576,
       "itemId": "50442",
