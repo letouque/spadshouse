@@ -1301,7 +1301,8 @@
     },
     "4": {
       "gagnant": "Yuinata",
-      "lot": 17
+      "lot": 17,
+      "jeu": "banquise"
     },
     "5": {
       "gagnant": "Evilnaga",
