@@ -1378,6 +1378,17 @@ function renderGP(now) {
   if (!replay && t >= P.Fw && !R.finishFx) { R.finishFx = 1; jingle(); crowd(); }
   if (e >= 0 && !R.goFx) { R.goFx = 1; tone(1320, 0, .5, 'square', .08); }
   if (e < 0 && e > -2.6) { const k = Math.floor(-e / .8); if (R.lightK !== k) { R.lightK = k; tone(660, 0, .15, 'square', .08); } }
+  // carte de présentation, comme les autres épreuves (avant les feux de départ)
+  if (e < -2.6) {
+    const kk = smooth(GP_INTRO, GP_INTRO + .6, e) * (1 - smooth(-3.4, -2.7, e));
+    if (kk > 0) {
+      if (!R.intro) R.intro = { P: { info: Object.fromEntries(P.runners.map(r => [r.nom, { color: r.color }])), intro: { kicker: '🦌 ÉPREUVE DU JOUR 🦌', title: 'Le Grand Prix des rennes',
+        lines: [`Circuit : ${C.nom} · ${P.LAPS} tours`, 'Cadeaux surprises et projectiles en chemin…', 'Le premier à franchir la ligne remporte le Grand Prix !'],
+        sub: `${P.runners.length} rennes au départ · une seule victoire`, unit: 'rennes' } },
+        r: { i: 0, alive: P.runners.map(r => r.nom), places: 1, a: GP_INTRO, start: 0, final: false } };
+      buCard(c, R.intro.P, R.intro.r, kk, e);
+    }
+  }
   R.raf = requestAnimationFrame(renderGP);
 }
 function whoosh() { const a = audio(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(900, a.currentTime); o.frequency.exponentialRampToValueAtTime(200, a.currentTime + .5); g.gain.setValueAtTime(.05, a.currentTime); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + .5); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + .55); }
@@ -1410,12 +1421,13 @@ function endRace() {
   cancelAnimationFrame(R.raf); (R.osc || []).forEach(o => { try { o.stop(); } catch (e) {} }); $('#race').hidden = true; $('#podium').hidden = true; document.body.style.overflow = '';
   R.done && R.done();
 }
+const GP_INTRO = -10.5;  // secondes avant le départ : présentation (7,5 s) puis feux (3 s)
 function startRace(d, r, done, circ) {
   const plan = planRace(d, r.pool && r.pool.length ? r.pool : [r.gagnant], r.gagnant, circ);
   buildBackground(plan.cid);
   plan.runners.forEach(x => { const u = portraitUrl(x.nom); if (u) { x.img = new Image(); x.img.src = u; } });
   $('#podium').hidden = true; $('#race').hidden = false; document.body.style.overflow = 'hidden';
-  race = { plan, done, raf: 0, parts: [], t0: performance.now() + 3200 };
+  race = { plan, done, raf: 0, parts: [], t0: performance.now() - GP_INTRO * 1000 };
   race.raf = requestAnimationFrame(renderGP);
 }
 $('#raceSkip').onclick = () => { if (race) endRace(); };
@@ -2331,7 +2343,10 @@ function buCard(c, P, r, k, t) {
   const I = P.intro;
   c.save(); c.globalAlpha = k;
   c.fillStyle = 'rgba(20,12,6,.55)'; c.fillRect(0, 0, 1600, 1080);
-  const w = 1100, h = r.i === 0 ? 560 : 470, x0 = 800 - w / 2, y0 = 540 - h / 2 + (1 - k) * 40;
+  const w = 1100;
+  c.font = '800 26px Inter, system-ui, sans-serif';
+  let rows = 1, rw = 0; r.alive.forEach(n => { const cw = c.measureText(n).width + 44; if (rw + cw > w - 80 && rw) { rows++; rw = 0; } rw += cw + 12; });
+  const h = Math.max(r.i === 0 ? 560 : 470, (r.i === 0 ? 290 + I.lines.length * 44 : 300) + rows * 56), x0 = 800 - w / 2, y0 = 540 - h / 2 + (1 - k) * 40;
   c.fillStyle = '#f6ead2'; c.strokeStyle = '#d9a441'; c.lineWidth = 8; c.beginPath(); c.roundRect(x0, y0, w, h, 28); c.fill(); c.stroke();
   c.textAlign = 'center'; c.textBaseline = 'middle';
   let y = y0 + 70;
