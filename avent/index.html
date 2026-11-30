@@ -1101,12 +1101,12 @@ function planRace(d, pool, winner, circ) {
   const photoPool = others.filter(x => x !== fav), photo = photoPool.length ? photoPool[Math.floor(rng() * photoPool.length)] : null;
   const runners = grid.map((nom, i) => {
     const role = nom === winner ? 'w' : nom === fav ? 'fav' : nom === photo ? 'photo' : '';
-    const F = role === 'w' ? Fw : role === 'photo' ? Fw + .15 + rng() * .3 : role === 'fav' ? Fw + 1 + rng() * 2 : Fw + 1 + rng() * (n > 12 ? 8 : 5);
+    const F = role === 'w' ? Fw : role === 'photo' ? Fw + .08 + rng() * .2 : role === 'fav' ? Fw + .35 + rng() * .6 : Fw + .6 + rng() * (n > 12 ? 4 : 3);
     return { nom, i, role, F, color: RACE_COLORS[i % RACE_COLORS.length], start: -(Math.floor(i / 3) * 34 + 18), lane: [-.3, 0, .3][i % 3] + (rng() - .5) * .08, coup: coupDe(nom), evs: [], waves: [0, 1, 2].map(() => ({ f: .03 + rng() * .1, p: rng() * 6.28, a: .05 + rng() * .08 })), slope: (rng() - .5) * .35, lat: [0, 1].map(() => ({ f: .04 + rng() * .08, p: rng() * 6.28 })), img: null };
   });
   const integrate = r => {
     const steps = Math.ceil(Math.max(r.F, Tend) * FPS) + 2, cum = new Float32Array(steps + 1);
-    const shape = t => { const u = t / r.F; return r.role === 'w' ? .9 + .25 * smooth(.62, .92, u) : r.role === 'fav' ? 1.08 - .14 * u : r.role === 'photo' ? .96 + .18 * smooth(.75, 1, u) : 1 + r.slope * (.5 - u); };
+    const shape = t => { const u = t / r.F; return r.role === 'w' ? .99 + .04 * smooth(.8, 1, u) : r.role === 'fav' ? 1.03 - .05 * u : r.role === 'photo' ? .98 + .05 * smooth(.8, 1, u) : 1 + r.slope * .5 * (.5 - u); };
     for (let s = 1; s <= steps; s++) {
       const t = s / FPS; let sp = shape(t) * smooth(0, 1.6, t + .2);
       for (const w of r.waves) sp *= 1 + w.a * Math.sin(w.f * 6.283 * t + w.p);
@@ -1129,7 +1129,7 @@ function planRace(d, pool, winner, circ) {
     target.evs.push({ t: te, type: 'hit' }); integrate(target);
     hits.push({ t: te, target, ono: ONOMATO[Math.floor(rng() * ONOMATO.length)] });
   }
-  const wr = runners.find(r => r.role === 'w'); wr.evs.push({ t: Fw * (.84 + rng() * .04), type: 'boost' }); integrate(wr);
+  const wr = runners.find(r => r.role === 'w');
   const fr = runners.find(r => r.role === 'fav'); if (fr) { const te = Fw * (.86 + rng() * .04); fr.evs.push({ t: te, type: 'hit' }); integrate(fr); hits.push({ t: te, target: fr, ono: 'KABOUM !' }); }
   hits.sort((a, b) => a.t - b.t);
   // lanceur = le plus proche derrière ; il a ramassé la dernière boîte croisée
@@ -1168,7 +1168,6 @@ function planRace(d, pool, winner, circ) {
   const lapT = lap => { let lo = 0, hi = Fw; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (at(lead(m), m) >= lap * T.S) hi = m; else lo = m; } return hi; };
   const t2 = lapT(1), t3 = lapT(2);
   push(t2, '🔁 Deuxième tour !', 3); push(t3, '🔔 DERNIER TOUR !!! La cloche retentit !', 5);
-  push(wr.evs.find(e => e.type === 'boost').t, `⭐ ${winner} attrape un turbo de Noël !!`, 4);
   const second = runners.filter(r => r.role !== 'w').sort((a, b) => a.F - b.F)[0];
   push(Fw, second && second.F - Fw < .5 ? `📸 PHOTO-FINISH !!! ${winner} gagne d'un bois de renne !` : `🏁 ${winner} remporte le Grand Prix !!`, 6);
   say.sort((a, b) => a.t - b.t);
@@ -1205,20 +1204,30 @@ function drawRunner(c, R, r, t, q, sz) {
   c.fillStyle = '#9a6840'; c.beginPath(); c.ellipse(25, -32, 7, 5, .3, 0, 6.283); c.fill();
   c.fillStyle = '#e8322c'; c.beginPath(); c.arc(31, -30, 2.6, 0, 6.283); c.fill();
   c.strokeStyle = '#d9c39a'; c.lineWidth = 2; c.beginPath(); c.moveTo(22, -36); c.lineTo(18, -47); c.lineTo(13, -50); c.moveTo(19, -43); c.lineTo(24, -48); c.stroke();
-  c.fillStyle = r.color; c.beginPath(); c.moveTo(-9, -18); c.quadraticCurveTo(-2, -42, 6, -18); c.closePath(); c.fill();
-  c.strokeStyle = r.color; c.lineWidth = 4; c.beginPath(); c.moveTo(2, -30); c.lineTo(14, -24); c.stroke();
-  c.fillStyle = '#2b1a10'; c.beginPath(); c.ellipse(-2, -14, 5, 3, 0, 0, 6.283); c.fill();
+  const spr = spriteFor(r.nom), lpc = imgOk(spr);
+  if (lpc) {
+    // tapis de selle à la couleur du coureur, puis le cavalier LPC assis (planche « sit », vu de profil)
+    c.fillStyle = r.color; c.beginPath(); c.roundRect(-12, -25, 22, 9, 3); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(-12, -18, 22, 2);
+    drawLPC(c, spr, 'sit', 3, 0, -1, -21 + 4 * .8, .8);
+  } else {
+    c.fillStyle = r.color; c.beginPath(); c.moveTo(-9, -18); c.quadraticCurveTo(-2, -42, 6, -18); c.closePath(); c.fill();
+    c.strokeStyle = r.color; c.lineWidth = 4; c.beginPath(); c.moveTo(2, -30); c.lineTo(14, -24); c.stroke();
+    c.fillStyle = '#2b1a10'; c.beginPath(); c.ellipse(-2, -14, 5, 3, 0, 0, 6.283); c.fill();
+  }
   c.restore();
-  // tête
-  const hx = x, hy = y + (-jump - 50) * sz, hr = 15 * sz;
+  const hx = x, hy = y + (-jump - (lpc ? 40 : 50)) * sz, hr = 15 * sz;
+  if (!lpc) {
+  // tête (repli sans sprite : portrait rond)
   c.save(); c.beginPath(); c.arc(hx, hy, hr, 0, 6.283); c.fillStyle = r.color; c.fill();
   if (r.img && r.img.complete && r.img.naturalWidth) { c.clip(); c.drawImage(r.img, hx - hr, hy - hr, hr * 2, hr * 2); }
   else { c.fillStyle = '#fff'; c.font = `800 ${16 * sz}px Inter, system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(initial(r.nom), hx, hy + 1); }
   c.restore();
   c.strokeStyle = '#fff8ea'; c.lineWidth = 3 * sz; c.beginPath(); c.arc(hx, hy, hr, 0, 6.283); c.stroke();
   c.fillStyle = '#e8322c'; c.beginPath(); c.moveTo(hx - 13 * sz, hy - 9 * sz); c.quadraticCurveTo(hx, hy - 30 * sz, hx + 14 * sz, hy - 9 * sz); c.fill(); c.fillStyle = '#fff'; c.fillRect(hx - 14 * sz, hy - 12 * sz, 28 * sz, 5 * sz); c.beginPath(); c.arc(hx + 10 * sz, hy - 25 * sz, 3.5 * sz, 0, 6.283); c.fill();
+  }
   c.font = `700 ${13 * Math.max(.85, sz)}px Inter, system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const w = c.measureText(r.nom).width + 12, ly = hy - 34 * sz - 6; c.fillStyle = 'rgba(43,26,16,.8)'; c.beginPath(); c.roundRect(hx - w / 2, ly - 9, w, 18, 9); c.fill(); c.fillStyle = '#fff8ea'; c.fillText(r.nom, hx, ly);
+  const w = c.measureText(r.nom).width + 12, ly = hy - (lpc ? 22 : 34) * sz - 6; c.fillStyle = 'rgba(43,26,16,.8)'; c.beginPath(); c.roundRect(hx - w / 2, ly - 9, w, 18, 9); c.fill(); c.fillStyle = '#fff8ea'; c.fillText(r.nom, hx, ly);
   r.hx = hx; r.hy = hy; r.ly = ly;
 }
 
