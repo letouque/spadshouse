@@ -50,7 +50,7 @@
     },
     {
       "nom": "Sifflet colibri silencieux",
-      "desc": "",
+      "desc": "Sifflet colibri silencieux",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/004000/004350_hr1.tex",
       "prix": 3249998,
       "itemId": "52264",
