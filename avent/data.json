@@ -1311,7 +1311,8 @@
     },
     "6": {
       "gagnant": "Meme",
-      "lot": 9
+      "lot": 9,
+      "jeu": "gp"
     },
     "7": {
       "gagnant": "Eleiyn",
