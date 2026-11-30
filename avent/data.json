@@ -21,7 +21,7 @@
     {
       "nom": "Carotte de la bonne fortune",
       "desc": "",
-      "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/025000/025207_hr1.tex",
+      "image": "",
       "prix": 3366000,
       "itemId": "48096",
       "objets": [
@@ -165,7 +165,7 @@
     {
       "nom": "Carotte de la bonne fortune",
       "desc": "",
-      "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/025000/025207_hr1.tex",
+      "image": "",
       "prix": 3366000,
       "itemId": "48096",
       "objets": [
