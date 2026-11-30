@@ -494,7 +494,7 @@
     },
     {
       "nom": "Tenue de videur de la bonne fortune",
-      "desc": "Mitaines de videur\nChaussures d'apparat de videur\nGilet de videur à holster",
+      "desc": "Mitaines de videur\nChaussures d'apparat de videur\nGilet de videur à holster\nPantalon de videur à holster",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/057000/057243_hr1.tex",
       "prix": 4526094,
       "itemId": "47921",
