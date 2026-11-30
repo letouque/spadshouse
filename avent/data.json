@@ -1312,7 +1312,8 @@
     "6": {
       "gagnant": "Meme",
       "lot": 9,
-      "jeu": "gp"
+      "jeu": "gp",
+      "circuit": "foret"
     },
     "7": {
       "gagnant": "Eleiyn",
