@@ -387,7 +387,7 @@
     {
       "nom": "Lot de teintures rare",
       "desc": "",
-      "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026082_hr1.tex",
+      "image": "",
       "prix": 3059972,
       "itemId": "13115",
       "objets": [
