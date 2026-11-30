@@ -22,14 +22,14 @@
       "nom": "Carotte de la bonne fortune",
       "desc": "",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/025000/025207_hr1.tex",
-      "prix": 3399995,
+      "prix": 3366000,
       "itemId": "48096",
       "objets": [
         {
           "itemId": "48096",
           "nom": "Carotte de la bonne fortune",
           "qte": 1,
-          "prix": 3399995
+          "prix": 3366000
         }
       ]
     },
@@ -166,14 +166,14 @@
       "nom": "Carotte de la bonne fortune",
       "desc": "",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/025000/025207_hr1.tex",
-      "prix": 3399995,
+      "prix": 3366000,
       "itemId": "48096",
       "objets": [
         {
           "itemId": "48096",
           "nom": "Carotte de la bonne fortune",
           "qte": 1,
-          "prix": 3399995
+          "prix": 3366000
         }
       ]
     },
@@ -348,7 +348,7 @@
       "nom": "Lot de montures cosmiques",
       "desc": "",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026014_hr1.tex",
-      "prix": 1383984,
+      "prix": 4412581,
       "itemId": "50442",
       "objets": [
         {
@@ -361,7 +361,7 @@
           "itemId": "52272",
           "nom": "Clef d'activation de déblayeuse cosmique grise",
           "qte": 1,
-          "prix": 374997
+          "prix": 374599
         },
         {
           "itemId": "50445",
@@ -379,13 +379,13 @@
           "itemId": "50435",
           "nom": "Clef d'activation de sourieur cosmique",
           "qte": 1,
-          "prix": 0
+          "prix": 1939997
         },
         {
           "itemId": "47336",
           "nom": "Cosmo-planche",
           "qte": 1,
-          "prix": 0
+          "prix": 1088998
         }
       ]
     },
