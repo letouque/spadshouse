@@ -516,6 +516,12 @@
           "nom": "Pantalon de videur à holster",
           "qte": 1,
           "prix": 250000
+        },
+        {
+          "itemId": "48096",
+          "nom": "Carotte de la bonne fortune",
+          "qte": 1,
+          "prix": 0
         }
       ]
     },
