@@ -5,7 +5,7 @@
   "lots": [
     {
       "nom": "Lit enfant magique",
-      "desc": "",
+      "desc": "Lit enfant magique",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/052000/052463_hr1.tex",
       "prix": 7600000,
       "itemId": "40390",
