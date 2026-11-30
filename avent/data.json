@@ -22,16 +22,9 @@
       "nom": "Carotte de la bonne fortune",
       "desc": "",
       "image": "",
-      "prix": 3366000,
-      "itemId": "48096",
-      "objets": [
-        {
-          "itemId": "48096",
-          "nom": "Carotte de la bonne fortune",
-          "qte": 1,
-          "prix": 3366000
-        }
-      ]
+      "prix": 0,
+      "itemId": "",
+      "objets": []
     },
     {
       "nom": "Sifflet sangfeuille stellaire",
