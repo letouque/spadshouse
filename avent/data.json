@@ -212,7 +212,7 @@
     },
     {
       "nom": "Monture Belhamel",
-      "desc": "",
+      "desc": "Cor belhamel",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026038_hr1.tex",
       "prix": 11800000,
       "itemId": "46829",
