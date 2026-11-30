@@ -1285,7 +1285,8 @@
   "choix": {
     "1": {
       "gagnant": "Kami",
-      "lot": 12
+      "lot": 12,
+      "jeu": "banquise"
     },
     "2": {
       "gagnant": "Myaou",
