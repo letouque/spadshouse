@@ -1286,7 +1286,8 @@
     "1": {
       "gagnant": "Kami",
       "lot": 12,
-      "jeu": "gp"
+      "jeu": "gp",
+      "circuit": "village"
     },
     "2": {
       "gagnant": "Myaou",
