@@ -389,8 +389,15 @@
       "desc": "",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026082_hr1.tex",
       "prix": 0,
-      "itemId": "",
-      "objets": []
+      "itemId": "13115",
+      "objets": [
+        {
+          "itemId": "13115",
+          "nom": "Teinture noir de jais",
+          "qte": 1,
+          "prix": 0
+        }
+      ]
     },
     {
       "nom": "Lot de mascottes",
