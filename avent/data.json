@@ -1290,7 +1290,8 @@
     },
     "2": {
       "gagnant": "Myaou",
-      "lot": 7
+      "lot": 7,
+      "jeu": "bucheron"
     },
     "3": {
       "gagnant": "Lana",
