@@ -274,7 +274,7 @@
       "nom": "Monture Sourieur cosmique",
       "desc": "",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026014_hr1.tex",
-      "prix": 1939997,
+      "prix": 3028995,
       "itemId": "50435",
       "objets": [
         {
@@ -287,7 +287,7 @@
           "itemId": "47336",
           "nom": "Cosmo-planche",
           "qte": 1,
-          "prix": 0
+          "prix": 1088998
         }
       ]
     },
@@ -388,20 +388,20 @@
       "nom": "Lot de teintures rare",
       "desc": "",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026082_hr1.tex",
-      "prix": 0,
+      "prix": 3059972,
       "itemId": "13115",
       "objets": [
         {
           "itemId": "13115",
           "nom": "Teinture noir de jais",
           "qte": 4,
-          "prix": 0
+          "prix": 399999
         },
         {
           "itemId": "13114",
           "nom": "Teinture blanc immaculé",
           "qte": 4,
-          "prix": 0
+          "prix": 364994
         }
       ]
     },
