@@ -164,7 +164,7 @@
     },
     {
       "nom": "Tapis magique Royal",
-      "desc": "",
+      "desc": "Tapis magique royal",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/052000/052020_hr1.tex",
       "prix": 6894000,
       "itemId": "50447",
