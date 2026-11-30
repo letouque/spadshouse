@@ -533,7 +533,7 @@
     },
     {
       "nom": "Domaine Ténébreux",
-      "desc": "",
+      "desc": "Domaine ténébreux",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026073_hr1.tex",
       "prix": 14757899,
       "itemId": "44500",
