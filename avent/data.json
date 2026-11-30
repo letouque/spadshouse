@@ -134,7 +134,7 @@
     },
     {
       "nom": "Coffre d'arme de rêve",
-      "desc": "",
+      "desc": "Coffre d'arme de rêve",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026557_hr1.tex",
       "prix": 3346998,
       "itemId": "45070",
