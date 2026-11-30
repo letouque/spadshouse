@@ -268,16 +268,9 @@
       "nom": "Monture Sourieur cosmique + cosmo-planche",
       "desc": "",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026014_hr1.tex",
-      "prix": 1088998,
-      "itemId": "47336",
-      "objets": [
-        {
-          "itemId": "47336",
-          "nom": "Cosmo-planche",
-          "qte": 1,
-          "prix": 1088998
-        }
-      ]
+      "prix": 0,
+      "itemId": "",
+      "objets": []
     },
     {
       "nom": "Tenue Shishû",
