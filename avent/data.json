@@ -402,12 +402,6 @@
           "nom": "Teinture blanc immaculé",
           "qte": 4,
           "prix": 364994
-        },
-        {
-          "itemId": "13115",
-          "nom": "Teinture noir de jais",
-          "qte": 1,
-          "prix": 0
         }
       ]
     },
