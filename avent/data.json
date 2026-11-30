@@ -1306,7 +1306,8 @@
     },
     "5": {
       "gagnant": "Evilnaga",
-      "lot": 6
+      "lot": 6,
+      "jeu": "bucheron"
     },
     "6": {
       "gagnant": "Meme",
