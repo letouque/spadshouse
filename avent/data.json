@@ -227,7 +227,7 @@
     },
     {
       "nom": "Lots divers emote / mascottes / montures",
-      "desc": "L'Étiquette éorzéenne : Pirouette\nFourche\nPoupée ascienne\nLit magique",
+      "desc": "L'Étiquette éorzéenne : Pirouette\nFourche\nPoupée ascienne\nLit magique\nOmbrelle",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026435_hr1.tex",
       "prix": 1866686,
       "itemId": "47983",
