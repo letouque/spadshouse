@@ -354,6 +354,12 @@
           "nom": "L'Étiquette éorzéenne : Ricaner",
           "qte": 1,
           "prix": 0
+        },
+        {
+          "itemId": "46825",
+          "nom": "Sifflet dhalmel de l'espace",
+          "qte": 1,
+          "prix": 0
         }
       ]
     },
