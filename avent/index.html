@@ -285,6 +285,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
 @media (prefers-reduced-motion:reduce){.bulb,.cell.ready .door,.jackpot::after{animation:none}.door{transition:none}}
 #admDraws tr.choix select{width:100%;min-width:0;font-size:.78em;padding:3px 2px;display:block;margin:2px 0}#admDraws tr.choix td{padding-left:3px;padding-right:3px}#admDraws tr.choix td:nth-child(2){width:24%}#admDraws tr.choix td:nth-child(3){width:30%}#admDraws tr.choix td:nth-child(6){width:24%}
 .jpnoms{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:.85em}
+#admDraws select.poss-tout{background:#7a1c1c;color:#fff;border-color:#e05252}#admDraws select.poss-partiel{background:#6b4a12;color:#fff;border-color:#e0a040}#admDraws select option{background:#1d2433;color:#fff}
 </style>
 </head>
 <body>
@@ -420,7 +421,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
     <p class="muted" id="jpInfo"></p>
   </div>
   <div class="pane" id="pTirages">
-    <p class="muted">🔒 = jour passé, résultat définitif. Pour les jours à venir, choisis le gagnant, le lot, le jeu et le circuit, ou laisse 🎲 Hasard : le tirage au sort décide (le nom affiché peut encore changer si des inscrits s'ajoutent). Un gagnant ou un lot choisi pour un jour est retiré du hasard des autres jours. Le jeu est mis en scène pour que le gagnant choisi gagne.</p>
+    <p class="muted">🔴 = le gagnant a déjà ce lot, 🟠 = il en a déjà une partie (montures et mascottes vérifiées sur le Lodestone ; tenues, emotes, coiffures et objets non vérifiables). 🔒 = jour passé, résultat définitif. Pour les jours à venir, choisis le gagnant, le lot, le jeu et le circuit, ou laisse 🎲 Hasard : le tirage au sort décide (le nom affiché peut encore changer si des inscrits s'ajoutent). Un gagnant ou un lot choisi pour un jour est retiré du hasard des autres jours. Le jeu est mis en scène pour que le gagnant choisi gagne.</p>
     <div style="overflow-x:auto"><table><thead><tr><th>Jour</th><th>Gagnant</th><th>Lot</th><th>Valeur</th><th>Tour</th><th>Jeu / circuit</th></tr></thead><tbody id="admDraws"></tbody></table></div>
     <div class="row" style="margin-top:12px"><select id="testGame" aria-label="Jeu du test"><option value="">Jeu du jour</option><option value="gp">Grand Prix</option><option value="chaises">Chaises musicales</option><option value="peche">Pêche sur glace</option><option value="banquise">Banquise</option><option value="bucheron">Coupe de sapin</option><option value="solo">Tableau « tout seul »</option></select> <select id="testCirc" aria-label="Circuit du test"><option value="">Circuit du jour</option><option value="foret">Forêt enneigée</option><option value="atelier">Atelier du Père Noël</option><option value="montagne">Chalet de montagne</option><option value="village">Village de Noël</option><option value="lac">Lac gelé</option></select> <button class="btn small green" id="testLive">🏁 Tester le direct</button> <button class="btn small ghost" id="resetOpened">Refermer mes cases (vraie date)</button></div>
   </div>
@@ -2862,6 +2863,16 @@ function renderAdmin() {
   }));
 }
 
+// Possession d'un lot (montures et mascottes vérifiées sur le Lodestone) : 'tout' | 'partiel' | 'non', ou null si on ne sait pas.
+function possede(nom, li) {
+  const C = data.collections, L = data.lots[li];
+  if (!C || !L || !C.possede || !(nom in C.possede)) return null;
+  const v = (L.objets || []).map(o => String(o.itemId)).filter(id => C.verifiables.includes(id));
+  if (!v.length) return null;
+  const n = v.filter(id => C.possede[nom].includes(id)).length;
+  return n === v.length ? 'tout' : n ? 'partiel' : 'non';
+}
+const POSS_MARK = { tout: '🔴 ', partiel: '🟠 ', non: '', null: '' };
 // Ligne d'un jour à venir : chaque menu propose « Auto » (le tirage au sort décide) ou un choix imposé.
 function choixRow(d, r) {
   const ch = data.choix[d] || {}, dateD = `${data.annee}-12-${pad(d)}`;
@@ -2871,8 +2882,10 @@ function choixRow(d, r) {
   const vide = !r || r.vide, forced = k => ch[k] != null && ch[k] !== '';
   const autoG = !forced('gagnant') && !vide ? r.gagnant : '—', autoL = !forced('lot') && !vide ? lot(r.lot).nom : '—';
   const pris = new Set(Object.entries(data.choix).filter(([k, v]) => +k !== d && v.lot != null).map(([, v]) => +v.lot));
-  const selG = `<select data-ch="gagnant" data-d="${d}" aria-label="Gagnant du ${d}">${auto(forced('gagnant') ? 'Hasard' : autoG, !forced('gagnant'))}${elig.map(n => opt(n, n, ch.gagnant)).join('')}</select>`;
-  const selL = `<select data-ch="lot" data-d="${d}" aria-label="Lot du ${d}">${auto(forced('lot') ? 'Hasard' : autoL, !forced('lot'))}${data.lots.map((l, i) => opt(i, `${i + 1}. ${l.nom}${pris.has(i) ? ' (déjà choisi)' : ''}`, ch.lot)).join('')}</select>`;
+  const curG = vide ? ch.gagnant : r.gagnant, curL = vide ? ch.lot : r.lot;
+  const pl = curG != null && curL != null ? possede(curG, +curL) : null;
+  const selG = `<select data-ch="gagnant" data-d="${d}" aria-label="Gagnant du ${d}">${auto(forced('gagnant') ? 'Hasard' : autoG, !forced('gagnant'))}${elig.map(n => opt(n, (curL != null ? POSS_MARK[possede(n, +curL)] : '') + n, ch.gagnant)).join('')}</select>`;
+  const selL = `<select data-ch="lot" data-d="${d}" aria-label="Lot du ${d}" class="${pl ? 'poss-' + pl : ''}" title="${pl === 'tout' ? curG + ' a déjà ce lot' : pl === 'partiel' ? curG + ' a déjà une partie de ce lot' : ''}">${auto(forced('lot') ? 'Hasard' : autoL, !forced('lot'))}${data.lots.map((l, i) => opt(i, `${curG ? POSS_MARK[possede(curG, i)] : ''}${i + 1}. ${l.nom}${pris.has(i) ? ' (déjà choisi)' : ''}`, ch.lot)).join('')}</select>`;
   const jeuAuto = GAMES[ch.jeu] ? '' : gameLabel(d);
   const selJ = `<select data-ch="jeu" data-d="${d}" aria-label="Jeu du ${d}">${auto(GAMES[ch.jeu] ? 'Hasard' : jeuAuto, !GAMES[ch.jeu])}${GAME_IDS.map(g => opt(g, GAMES[g], ch.jeu)).join('')}</select>`;
   const selC = gameFor(d) === 'gp' ? `<select data-ch="circuit" data-d="${d}" aria-label="Circuit du ${d}">${auto(CIRCUITS[ch.circuit] ? 'Hasard' : CIRCUITS[circuitFor(d)].nom, !CIRCUITS[ch.circuit])}${CIRCUIT_IDS.map(c => opt(c, CIRCUITS[c].nom, ch.circuit)).join('')}</select>` : '';
