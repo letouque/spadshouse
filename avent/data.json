@@ -37,16 +37,9 @@
       "nom": "L'Étiquette éorzéenne : Ricaner + Sifflet dhalmel de l'espace",
       "desc": "",
       "image": "",
-      "prix": 402999,
-      "itemId": "46825",
-      "objets": [
-        {
-          "itemId": "46825",
-          "nom": "Sifflet dhalmel de l'espace",
-          "qte": 1,
-          "prix": 402999
-        }
-      ]
+      "prix": 0,
+      "itemId": "",
+      "objets": []
     },
     {
       "nom": "Sifflet colibri silencieux",
