@@ -281,7 +281,7 @@
     },
     {
       "nom": "Tenue Shishû de la bonne fortune",
-      "desc": "Bujin eboshi de Shishû",
+      "desc": "Bujin eboshi de Shishû\nBujin hitatare de Shishû",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/042000/042961_hr1.tex",
       "prix": 5024981,
       "itemId": "40441",
