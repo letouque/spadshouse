@@ -22,14 +22,14 @@
       "nom": "Clef d'activation Motodrone A9",
       "desc": "",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026014_hr1.tex",
-      "prix": 0,
+      "prix": 7999999,
       "itemId": "43591",
       "objets": [
         {
           "itemId": "43591",
           "nom": "Clef d'activation Motodrone A9",
           "qte": 1,
-          "prix": 0
+          "prix": 7999999
         }
       ]
     },
@@ -97,7 +97,7 @@
       "nom": "Méthode de coiffure “Carré avec demi-chignon”",
       "desc": "",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026178_hr1.tex",
-      "prix": 1995987,
+      "prix": 1995986,
       "itemId": "51747",
       "objets": [
         {
@@ -122,7 +122,7 @@
           "itemId": "52440",
           "nom": "Méthode de coiffure “Chignon tressé”",
           "qte": 1,
-          "prix": 299997
+          "prix": 299996
         },
         {
           "itemId": "24233",
@@ -174,7 +174,7 @@
       "nom": "Lot de néons muraux",
       "desc": "2 néons verticaux, 1 néon horizontal, 1 néon Belhamel et un distributeur",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/051000/051598_hr1.tex",
-      "prix": 3159254,
+      "prix": 3159226,
       "itemId": "49847",
       "objets": [
         {
@@ -187,7 +187,7 @@
           "itemId": "44120",
           "nom": "Néon mural vertical",
           "qte": 2,
-          "prix": 245644
+          "prix": 245630
         },
         {
           "itemId": "44116",
@@ -261,14 +261,14 @@
       "nom": "Rocher de Cydonia",
       "desc": "",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/059000/059895_hr1.tex",
-      "prix": 6889900,
+      "prix": 6899780,
       "itemId": "41475",
       "objets": [
         {
           "itemId": "41475",
           "nom": "Rocher de Cydonia",
           "qte": 1,
-          "prix": 6889900
+          "prix": 6899780
         }
       ]
     },
@@ -276,7 +276,7 @@
       "nom": "Tenue Shishû de la bonne fortune",
       "desc": "Tenue complète",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/042000/042961_hr1.tex",
-      "prix": 1524993,
+      "prix": 4890993,
       "itemId": "40441",
       "objets": [
         {
@@ -307,7 +307,7 @@
           "itemId": "48096",
           "nom": "Carotte de la bonne fortune",
           "qte": 1,
-          "prix": 0
+          "prix": 3366000
         }
       ]
     },
@@ -489,7 +489,7 @@
       "nom": "Tenue de videur de la bonne fortune",
       "desc": "",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/057000/057243_hr1.tex",
-      "prix": 1026106,
+      "prix": 4392106,
       "itemId": "47921",
       "objets": [
         {
@@ -520,7 +520,7 @@
           "itemId": "48096",
           "nom": "Carotte de la bonne fortune",
           "qte": 1,
-          "prix": 0
+          "prix": 3366000
         }
       ]
     },
