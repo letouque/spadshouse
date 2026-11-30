@@ -348,6 +348,12 @@
           "nom": "Clef d'activation d'arme blindée cosmique",
           "qte": 1,
           "prix": 622000
+        },
+        {
+          "itemId": "52292",
+          "nom": "L'Étiquette éorzéenne : Ricaner",
+          "qte": 1,
+          "prix": 0
         }
       ]
     },
