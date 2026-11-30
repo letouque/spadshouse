@@ -548,7 +548,7 @@
     },
     {
       "nom": "Clef d'activation de Pinky",
-      "desc": "",
+      "desc": "Clef d'activation de Pinky",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026014_hr1.tex",
       "prix": 21699998,
       "itemId": "39491",
