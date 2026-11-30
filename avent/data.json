@@ -309,6 +309,12 @@
           "nom": "Obutozôri de Shishû",
           "qte": 1,
           "prix": 550000
+        },
+        {
+          "itemId": "48096",
+          "nom": "Carotte de la bonne fortune",
+          "qte": 1,
+          "prix": 0
         }
       ]
     },
