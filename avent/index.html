@@ -594,6 +594,8 @@ function computeDraws(c, upto) {
   const gains = {}, choix = c.choix || {};
   // Le 25 : jackpot de Noël, tout le monde gagne. Le lot « Jackpot… » lui est réservé.
   const jl = jackpotLot(c); if (jl >= 0 && lotsLeft.includes(jl)) lotsLeft.splice(lotsLeft.indexOf(jl), 1);
+  // Celui qui se retrouve tout seul (tirage solo) gagne la Belhamel ; elle ne sort pas au hasard un autre jour.
+  const bel = c.lots.findIndex(l => /belhamel/i.test(l.nom || ''));
   for (let d = 1; d <= upto; d++) {
     const f = c.figes[d];
     const dateD = `${c.annee}-12-${pad(d)}`;
@@ -627,7 +629,8 @@ function computeDraws(c, upto) {
     }
     let lot;
     if (ch.lot != null && ch.lot !== '' && lotsLeft.includes(+ch.lot)) lot = lotsLeft.splice(lotsLeft.indexOf(+ch.lot), 1)[0];
-    else { const libres = lotsLeft.filter(i => !resL.has(i)), L = libres.length ? libres : lotsLeft; lot = L[Math.floor(rng() * L.length)]; lotsLeft.splice(lotsLeft.indexOf(lot), 1); }
+    else if (pool.length === 1 && bel >= 0 && lotsLeft.includes(bel)) lot = lotsLeft.splice(lotsLeft.indexOf(bel), 1)[0];  // tirage solo : la Belhamel, pour la blague
+    else { const libres = lotsLeft.filter(i => !resL.has(i) && i !== bel), L = libres.length ? libres : lotsLeft; lot = L[Math.floor(rng() * L.length)]; lotsLeft.splice(lotsLeft.indexOf(lot), 1); }
     won.add(gagnant); gains[gagnant] = (gains[gagnant] || 0) + valeur(lot); res[d] = { gagnant, lot, tour, pool: pool.slice() };
   }
   return res;
