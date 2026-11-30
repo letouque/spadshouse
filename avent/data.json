@@ -404,7 +404,7 @@
     },
     {
       "nom": "Lot de teintures rare",
-      "desc": "",
+      "desc": "Teinture noir de jais",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/022000/022816_hr1.tex",
       "prix": 3070396,
       "itemId": "13115",
