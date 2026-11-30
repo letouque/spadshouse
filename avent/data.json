@@ -165,10 +165,17 @@
     {
       "nom": "Tapis magique Royal",
       "desc": "",
-      "image": "",
+      "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/052000/052020_hr1.tex",
       "prix": 0,
-      "itemId": "",
-      "objets": []
+      "itemId": "50447",
+      "objets": [
+        {
+          "itemId": "50447",
+          "nom": "Tapis magique royal",
+          "qte": 1,
+          "prix": 0
+        }
+      ]
     },
     {
       "nom": "Lot de néons muraux",
