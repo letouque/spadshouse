@@ -255,6 +255,12 @@
           "nom": "Poupée ascienne",
           "qte": 1,
           "prix": 0
+        },
+        {
+          "itemId": "26782",
+          "nom": "Lit magique",
+          "qte": 1,
+          "prix": 0
         }
       ]
     },
