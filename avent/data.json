@@ -21,10 +21,17 @@
     {
       "nom": "Carotte de la bonne fortune",
       "desc": "",
-      "image": "",
+      "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026014_hr1.tex",
       "prix": 0,
-      "itemId": "",
-      "objets": []
+      "itemId": "43591",
+      "objets": [
+        {
+          "itemId": "43591",
+          "nom": "Clef d'activation Motodrone A9",
+          "qte": 1,
+          "prix": 0
+        }
+      ]
     },
     {
       "nom": "Sifflet sangfeuille stellaire",
