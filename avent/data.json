@@ -387,6 +387,12 @@
           "nom": "Carte arme blindée cosmique 2.0",
           "qte": 1,
           "prix": 0
+        },
+        {
+          "itemId": "",
+          "nom": "",
+          "qte": 1,
+          "prix": 0
         }
       ]
     },
