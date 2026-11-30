@@ -261,6 +261,12 @@
           "nom": "Lit magique",
           "qte": 1,
           "prix": 0
+        },
+        {
+          "itemId": "30269",
+          "nom": "Ombrelle",
+          "qte": 1,
+          "prix": 0
         }
       ]
     },
