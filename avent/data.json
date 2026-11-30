@@ -37,14 +37,14 @@
       "nom": "Sifflet sangfeuille stellaire",
       "desc": "",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026039_hr1.tex",
-      "prix": 0,
+      "prix": 4800000,
       "itemId": "52257",
       "objets": [
         {
           "itemId": "52257",
           "nom": "Sifflet sangfeuille stellaire",
           "qte": 1,
-          "prix": 0
+          "prix": 4800000
         }
       ]
     },
@@ -322,7 +322,7 @@
       "nom": "Pelle + Clef d'activation de Gabriel v3 + Clef d'activation d'arme blindée cosmique",
       "desc": "",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/058000/058056_hr1.tex",
-      "prix": 1370000,
+      "prix": 2542394,
       "itemId": "52288",
       "objets": [
         {
@@ -347,13 +347,13 @@
           "itemId": "52292",
           "nom": "L'Étiquette éorzéenne : Ricaner",
           "qte": 1,
-          "prix": 0
+          "prix": 769395
         },
         {
           "itemId": "46825",
           "nom": "Sifflet dhalmel de l'espace",
           "qte": 1,
-          "prix": 0
+          "prix": 402999
         }
       ]
     },
