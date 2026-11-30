@@ -268,14 +268,14 @@
       "nom": "Rocher de Cydonia",
       "desc": "",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/059000/059895_hr1.tex",
-      "prix": 0,
+      "prix": 6889900,
       "itemId": "41475",
       "objets": [
         {
           "itemId": "41475",
           "nom": "Rocher de Cydonia",
           "qte": 1,
-          "prix": 0
+          "prix": 6889900
         }
       ]
     },
