@@ -1296,7 +1296,8 @@
     },
     "3": {
       "gagnant": "Lana",
-      "lot": 1
+      "lot": 1,
+      "jeu": "peche"
     },
     "4": {
       "gagnant": "Yuinata",
