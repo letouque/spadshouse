@@ -742,7 +742,13 @@
       "date": "2026-11-30"
     }
   ],
-  "figes": {},
+  "figes": {
+    "1": {
+      "gagnant": "T'irou",
+      "lot": 3,
+      "tour": 1
+    }
+  },
   "jackpot": {
     "maj": "2026-11-29T22:28:23.336Z",
     "items": [
@@ -1320,7 +1326,7 @@
       "circuit": "foret"
     },
     "7": {
-      "gagnant": "Kami",
+      "gagnant": "Khal",
       "lot": 8
     },
     "8": {
