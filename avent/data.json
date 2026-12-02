@@ -747,6 +747,11 @@
       "gagnant": "T'irou",
       "lot": 3,
       "tour": 1
+    },
+    "2": {
+      "gagnant": "Ela",
+      "lot": 15,
+      "tour": 1
     }
   },
   "jackpot": {
@@ -1307,7 +1312,7 @@
     "3": {
       "gagnant": "Eleiyn",
       "lot": 0,
-      "jeu": "peche"
+      "jeu": "banquise"
     },
     "4": {
       "gagnant": "Eggelos",
