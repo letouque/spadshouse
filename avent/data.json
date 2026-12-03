@@ -7,14 +7,14 @@
       "nom": "Lit enfant magique",
       "desc": "Lit enfant magique",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/052000/052463_hr1.tex",
-      "prix": 7600000,
+      "prix": 8055536,
       "itemId": "40390",
       "objets": [
         {
           "itemId": "40390",
           "nom": "Lit enfant magique",
           "qte": 1,
-          "prix": 7600000
+          "prix": 8055536
         }
       ]
     },
@@ -37,14 +37,14 @@
       "nom": "Sifflet sangfeuille stellaire",
       "desc": "Sifflet sangfeuille stellaire",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026039_hr1.tex",
-      "prix": 4800000,
+      "prix": 4899994,
       "itemId": "52257",
       "objets": [
         {
           "itemId": "52257",
           "nom": "Sifflet sangfeuille stellaire",
           "qte": 1,
-          "prix": 4800000
+          "prix": 4899994
         }
       ]
     },
@@ -52,14 +52,14 @@
       "nom": "Sifflet colibri silencieux",
       "desc": "Sifflet colibri silencieux",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/004000/004350_hr1.tex",
-      "prix": 3249998,
+      "prix": 3189997,
       "itemId": "52264",
       "objets": [
         {
           "itemId": "52264",
           "nom": "Sifflet colibri silencieux",
           "qte": 1,
-          "prix": 3249998
+          "prix": 3189997
         }
       ]
     },
@@ -67,14 +67,14 @@
       "nom": "Cor charrette de l'équipe de soutien",
       "desc": "Cor charrette de l'équipe de soutien",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/004000/004323_hr1.tex",
-      "prix": 22949899,
+      "prix": 23897900,
       "itemId": "46834",
       "objets": [
         {
           "itemId": "46834",
           "nom": "Cor charrette de l'équipe de soutien",
           "qte": 1,
-          "prix": 22949899
+          "prix": 23897900
         }
       ]
     },
@@ -82,14 +82,14 @@
       "nom": "Cor Phaéton",
       "desc": "Cor Phaéton",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026038_hr1.tex",
-      "prix": 4399899,
+      "prix": 4499999,
       "itemId": "39490",
       "objets": [
         {
           "itemId": "39490",
           "nom": "Cor Phaéton",
           "qte": 1,
-          "prix": 4399899
+          "prix": 4499999
         }
       ]
     },
@@ -97,38 +97,38 @@
       "nom": "Lots de coiffures",
       "desc": "Méthode de coiffure “Carré avec demi-chignon”\nMéthode de coiffure “Queue-de-cheval sur le côté”\nMéthode de coiffure “Vartan”\nMéthode de coiffure “Chignon tressé”\nMéthode de coiffure “Tresse bandeau”",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026178_hr1.tex",
-      "prix": 1995985,
+      "prix": 2083991,
       "itemId": "51747",
       "objets": [
         {
           "itemId": "51747",
           "nom": "Méthode de coiffure “Carré avec demi-chignon”",
           "qte": 1,
-          "prix": 1399998
+          "prix": 1465000
         },
         {
           "itemId": "33706",
           "nom": "Méthode de coiffure “Queue-de-cheval sur le côté”",
           "qte": 1,
-          "prix": 38999
+          "prix": 60000
         },
         {
           "itemId": "31407",
           "nom": "Méthode de coiffure “Vartan”",
           "qte": 1,
-          "prix": 189993
+          "prix": 190000
         },
         {
           "itemId": "52440",
           "nom": "Méthode de coiffure “Chignon tressé”",
           "qte": 1,
-          "prix": 299995
+          "prix": 299990
         },
         {
           "itemId": "24233",
           "nom": "Méthode de coiffure “Tresse bandeau”",
           "qte": 1,
-          "prix": 67000
+          "prix": 69001
         }
       ]
     },
@@ -136,14 +136,14 @@
       "nom": "Coffre d'arme de rêve",
       "desc": "Coffre d'arme de rêve",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026557_hr1.tex",
-      "prix": 3346998,
+      "prix": 3499999,
       "itemId": "45070",
       "objets": [
         {
           "itemId": "45070",
           "nom": "Coffre d'arme de rêve",
           "qte": 1,
-          "prix": 3346998
+          "prix": 3499999
         }
       ]
     },
@@ -151,14 +151,14 @@
       "nom": "Coffre d'arme de rêve",
       "desc": "Coffre d'arme de rêve",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026557_hr1.tex",
-      "prix": 3346998,
+      "prix": 3499999,
       "itemId": "45070",
       "objets": [
         {
           "itemId": "45070",
           "nom": "Coffre d'arme de rêve",
           "qte": 1,
-          "prix": 3346998
+          "prix": 3499999
         }
       ]
     },
@@ -166,14 +166,14 @@
       "nom": "Tapis magique Royal",
       "desc": "Tapis magique royal",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/052000/052020_hr1.tex",
-      "prix": 6894000,
+      "prix": 6880000,
       "itemId": "50447",
       "objets": [
         {
           "itemId": "50447",
           "nom": "Tapis magique royal",
           "qte": 1,
-          "prix": 6894000
+          "prix": 6880000
         }
       ]
     },
@@ -181,32 +181,32 @@
       "nom": "Lot de néons muraux",
       "desc": "2 néons verticaux, 1 néon horizontal, 1 néon Belhamel et un distributeur",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/051000/051598_hr1.tex",
-      "prix": 3156966,
+      "prix": 3222973,
       "itemId": "49847",
       "objets": [
         {
           "itemId": "49847",
           "nom": "Néon mural belhamel",
           "qte": 1,
-          "prix": 69999
+          "prix": 64995
         },
         {
           "itemId": "44120",
           "nom": "Néon mural vertical",
           "qte": 2,
-          "prix": 244500
+          "prix": 229000
         },
         {
           "itemId": "44116",
           "nom": "Distributeur de Solution Neuf",
           "qte": 1,
-          "prix": 299979
+          "prix": 299989
         },
         {
           "itemId": "44119",
           "nom": "Néon mural horizontal",
           "qte": 1,
-          "prix": 2297988
+          "prix": 2399989
         }
       ]
     },
@@ -214,14 +214,14 @@
       "nom": "Monture Belhamel",
       "desc": "Cor belhamel",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026038_hr1.tex",
-      "prix": 11800000,
+      "prix": 12099999,
       "itemId": "46829",
       "objets": [
         {
           "itemId": "46829",
           "nom": "Cor belhamel",
           "qte": 1,
-          "prix": 11800000
+          "prix": 12099999
         }
       ]
     },
@@ -229,38 +229,38 @@
       "nom": "Lots divers emote / mascottes / montures",
       "desc": "L'Étiquette éorzéenne : Pirouette\nFourche\nPoupée ascienne\nLit magique\nOmbrelle",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026435_hr1.tex",
-      "prix": 1866686,
+      "prix": 1989040,
       "itemId": "47983",
       "objets": [
         {
           "itemId": "47983",
           "nom": "L'Étiquette éorzéenne : Pirouette",
           "qte": 1,
-          "prix": 777777
+          "prix": 778500
         },
         {
           "itemId": "51744",
           "nom": "Fourche",
           "qte": 1,
-          "prix": 281000
+          "prix": 380541
         },
         {
           "itemId": "30096",
           "nom": "Poupée ascienne",
           "qte": 1,
-          "prix": 380910
+          "prix": 399999
         },
         {
           "itemId": "26782",
           "nom": "Lit magique",
           "qte": 1,
-          "prix": 361999
+          "prix": 370000
         },
         {
           "itemId": "30269",
           "nom": "Ombrelle",
           "qte": 1,
-          "prix": 65000
+          "prix": 60000
         }
       ]
     },
@@ -268,14 +268,14 @@
       "nom": "Rocher de Cydonia",
       "desc": "Rocher de Cydonia",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/059000/059895_hr1.tex",
-      "prix": 6899780,
+      "prix": 6499998,
       "itemId": "41475",
       "objets": [
         {
           "itemId": "41475",
           "nom": "Rocher de Cydonia",
           "qte": 1,
-          "prix": 6899780
+          "prix": 6499998
         }
       ]
     },
@@ -283,20 +283,20 @@
       "nom": "Tenue Shishû de la bonne fortune",
       "desc": "Bujin eboshi de Shishû\nBujin hitatare de Shishû\nBujin kiribakama de Shishû\nObutozôri de Shishû\nCarotte de la bonne fortune",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/042000/042961_hr1.tex",
-      "prix": 5024981,
+      "prix": 5008994,
       "itemId": "40441",
       "objets": [
         {
           "itemId": "40441",
           "nom": "Bujin eboshi de Shishû",
           "qte": 1,
-          "prix": 249995
+          "prix": 249999
         },
         {
           "itemId": "40442",
           "nom": "Bujin hitatare de Shishû",
           "qte": 1,
-          "prix": 400999
+          "prix": 604999
         },
         {
           "itemId": "40443",
@@ -308,13 +308,13 @@
           "itemId": "40444",
           "nom": "Obutozôri de Shishû",
           "qte": 1,
-          "prix": 550000
+          "prix": 530000
         },
         {
           "itemId": "48096",
           "nom": "Carotte de la bonne fortune",
           "qte": 1,
-          "prix": 3499988
+          "prix": 3299997
         }
       ]
     },
@@ -322,38 +322,38 @@
       "nom": "Lots d'emotes / montures / accessoires",
       "desc": "Pelle\nClef d'activation de Gabriel v3\nClef d'activation d'arme blindée cosmique\nL'Étiquette éorzéenne : Ricaner\nSifflet dhalmel de l'espace",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/058000/058056_hr1.tex",
-      "prix": 2320389,
+      "prix": 2706119,
       "itemId": "52288",
       "objets": [
         {
           "itemId": "52288",
           "nom": "Pelle",
           "qte": 1,
-          "prix": 400000
+          "prix": 557658
         },
         {
           "itemId": "32846",
           "nom": "Clef d'activation de Gabriel v3",
           "qte": 1,
-          "prix": 348000
+          "prix": 399499
         },
         {
           "itemId": "50442",
           "nom": "Clef d'activation d'arme blindée cosmique",
           "qte": 1,
-          "prix": 399995
+          "prix": 600000
         },
         {
           "itemId": "52292",
           "nom": "L'Étiquette éorzéenne : Ricaner",
           "qte": 1,
-          "prix": 769395
+          "prix": 738990
         },
         {
           "itemId": "46825",
           "nom": "Sifflet dhalmel de l'espace",
           "qte": 1,
-          "prix": 402999
+          "prix": 409972
         }
       ]
     },
@@ -361,26 +361,26 @@
       "nom": "Lot de montures cosmiques",
       "desc": "Clef d'activation d'arme blindée cosmique\nClef d'activation de déblayeuse cosmique grise\nClef d'activation de mécano cosmique de série\nCarte arme blindée cosmique 2.0\nClef d'activation de sourieur cosmique\nCosmo-planche",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026014_hr1.tex",
-      "prix": 4190576,
+      "prix": 4009988,
       "itemId": "50442",
       "objets": [
         {
           "itemId": "50442",
           "nom": "Clef d'activation d'arme blindée cosmique",
           "qte": 1,
-          "prix": 399995
+          "prix": 600000
         },
         {
           "itemId": "52272",
           "nom": "Clef d'activation de déblayeuse cosmique grise",
           "qte": 1,
-          "prix": 374599
+          "prix": 374990
         },
         {
           "itemId": "50445",
           "nom": "Clef d'activation de mécano cosmique de série",
           "qte": 1,
-          "prix": 386987
+          "prix": 384999
         },
         {
           "itemId": "52041",
@@ -392,13 +392,13 @@
           "itemId": "50435",
           "nom": "Clef d'activation de sourieur cosmique",
           "qte": 1,
-          "prix": 1939997
+          "prix": 1600000
         },
         {
           "itemId": "47336",
           "nom": "Cosmo-planche",
           "qte": 1,
-          "prix": 1088998
+          "prix": 1049999
         }
       ]
     },
@@ -406,20 +406,20 @@
       "nom": "Lot de teintures rare",
       "desc": "Teinture noir de jais x4\nTeinture blanc immaculé x4",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/022000/022816_hr1.tex",
-      "prix": 3070396,
+      "prix": 3097964,
       "itemId": "13115",
       "objets": [
         {
           "itemId": "13115",
           "nom": "Teinture noir de jais",
           "qte": 4,
-          "prix": 399599
+          "prix": 399492
         },
         {
           "itemId": "13114",
           "nom": "Teinture blanc immaculé",
           "qte": 4,
-          "prix": 368000
+          "prix": 374999
         }
       ]
     },
@@ -427,38 +427,38 @@
       "nom": "Lot de mascottes",
       "desc": "Bébé chat-pardeur\nMini-belhamel\nLamantin prismatique\nBerger des Braves\nNoscéen à poil court",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/059000/059947_hr1.tex",
-      "prix": 3694996,
+      "prix": 3875891,
       "itemId": "47965",
       "objets": [
         {
           "itemId": "47965",
           "nom": "Bébé chat-pardeur",
           "qte": 1,
-          "prix": 685000
+          "prix": 684999
         },
         {
           "itemId": "47964",
           "nom": "Mini-belhamel",
           "qte": 1,
-          "prix": 1615000
+          "prix": 1600000
         },
         {
           "itemId": "50824",
           "nom": "Lamantin prismatique",
           "qte": 1,
-          "prix": 1300000
+          "prix": 1494900
         },
         {
           "itemId": "49821",
           "nom": "Berger des Braves",
           "qte": 1,
-          "prix": 79997
+          "prix": 79993
         },
         {
           "itemId": "49822",
           "nom": "Noscéen à poil court",
           "qte": 1,
-          "prix": 14999
+          "prix": 15999
         }
       ]
     },
@@ -466,14 +466,14 @@
       "nom": "Sifflet Pampa de la Luna",
       "desc": "Sifflet pampa de la luna",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026039_hr1.tex",
-      "prix": 7399995,
+      "prix": 7399986,
       "itemId": "41494",
       "objets": [
         {
           "itemId": "41494",
           "nom": "Sifflet pampa de la luna",
           "qte": 1,
-          "prix": 7399995
+          "prix": 7399986
         }
       ]
     },
@@ -481,14 +481,14 @@
       "nom": "Sifflet ornithorynque porteur",
       "desc": "Sifflet ornithorynque porteur",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026039_hr1.tex",
-      "prix": 4888371,
+      "prix": 4960000,
       "itemId": "52266",
       "objets": [
         {
           "itemId": "52266",
           "nom": "Sifflet ornithorynque porteur",
           "qte": 1,
-          "prix": 4888371
+          "prix": 4960000
         }
       ]
     },
@@ -496,38 +496,38 @@
       "nom": "Tenue de videur de la bonne fortune",
       "desc": "Mitaines de videur\nChaussures d'apparat de videur\nGilet de videur à holster\nPantalon de videur à holster\nCarotte de la bonne fortune",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/057000/057243_hr1.tex",
-      "prix": 4526094,
+      "prix": 4425984,
       "itemId": "47921",
       "objets": [
         {
           "itemId": "47921",
           "nom": "Mitaines de videur",
           "qte": 1,
-          "prix": 269999
+          "prix": 274988
         },
         {
           "itemId": "47923",
           "nom": "Chaussures d'apparat de videur",
           "qte": 1,
-          "prix": 211110
+          "prix": 289999
         },
         {
           "itemId": "47919",
           "nom": "Gilet de videur à holster",
           "qte": 1,
-          "prix": 294997
+          "prix": 293000
         },
         {
           "itemId": "47928",
           "nom": "Pantalon de videur à holster",
           "qte": 1,
-          "prix": 250000
+          "prix": 268000
         },
         {
           "itemId": "48096",
           "nom": "Carotte de la bonne fortune",
           "qte": 1,
-          "prix": 3499988
+          "prix": 3299997
         }
       ]
     },
@@ -535,14 +535,14 @@
       "nom": "Domaine Ténébreux",
       "desc": "Domaine ténébreux",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026073_hr1.tex",
-      "prix": 14757899,
+      "prix": 13999999,
       "itemId": "44500",
       "objets": [
         {
           "itemId": "44500",
           "nom": "Domaine ténébreux",
           "qte": 1,
-          "prix": 14757899
+          "prix": 13999999
         }
       ]
     },
@@ -550,14 +550,14 @@
       "nom": "Clef d'activation de Pinky",
       "desc": "Clef d'activation de Pinky",
       "image": "https://v2.xivapi.com/api/asset?format=png&path=ui/icon/026000/026014_hr1.tex",
-      "prix": 21699998,
+      "prix": 21699996,
       "itemId": "39491",
       "objets": [
         {
           "itemId": "39491",
           "nom": "Clef d'activation de Pinky",
           "qte": 1,
-          "prix": 21699998
+          "prix": 21699996
         }
       ]
     },
