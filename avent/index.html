@@ -2382,16 +2382,16 @@ function drawGift(c, x, y, w, h, col, stage, k, now) {
 }
 /* ===== Tableau solo : le Lutin du Trésor ===== */
 // Tirage solo : la vieille carte en peau de glaucus mène au sanctuaire-jardin, la roue des disques décide.
-const SOLO = { MAP: 3.6, WALK: 5.4, SPIN: 5.6, STOP: 10.6, STEP: 4, LUTIN: 19.6, GIFT: 22.4, END: 26.5 };
+const SOLO = { MAP: 3, WALK: 4.2, SPIN: 4.4, STOP: 8.6, STEP: 1.6, LUTIN: 13, GIFT: 14.8, END: 18.5 };
 SOLO.BLANC = SOLO.STOP + 2 * SOLO.STEP;
 function planSolo(d, nom) {
   const info = { [nom]: { nom, color: playerColor(0) } }, rng = mkRng(d, 'solo');
-  const base = ['rose', 'bleu', 'or', 'rose', 'creme', 'vert', 'rose', 'bleu', 'creme', 'vert'];
+  const base = ['rose', 'bleu', 'or', 'rose', 'creme', 'vert', 'rose', 'bleu', 'creme', 'vert', 'rouge'];
   const tiles = shuffleR(rng, base), W = 3 + Math.floor(rng() * 6); tiles.splice(W, 0, 'blanc');
   const S = SOLO, ticker = [
     { t: .3, txt: `🗺️ ${nom} déplie une vieille carte en peau de glaucus…` },
     { t: 1.9, txt: '✨ Un chemin lumineux s\'y dessine… il mène à un sanctuaire oublié !' },
-    { t: 3.8, txt: `🌿 ${nom} entre dans le jardin secret… mais il n'y a personne d'autre ici ?` },
+    { t: 3.1, txt: `🌿 ${nom} entre dans le jardin secret… mais il n'y a personne d'autre ici ?` },
     { t: S.SPIN, txt: '🎲 Seul en lice aujourd\'hui : la roue des trésors va décider !' },
     { t: S.STOP, txt: '😮 La roue s\'arrête… mais pas sur la bonne case !' },
     { t: S.STOP + S.STEP, txt: '➡️ Oh ! Elle avance encore d\'une case…' },
@@ -2453,22 +2453,22 @@ function drawLutin(c, x, y, s, now) {
 }
 const ORB_COL = { '⚔️': ['#ff8a7a', '#b0262c'], '💰': ['#ffe9a0', '#c98a1a'], '🗝️': ['#a8f0ff', '#1f8fb0'], '❓': ['#ffb0f0', '#b0309a'], '💎': ['#9fc8ff', '#2a56c0'], '🍀': ['#b8ff9a', '#2f9a3a'], blanc: ['#ffffff', '#cfd6e0'] };
 // Disques posés en arc autour de la rosace (perspective : ellipse)
-const SOLO_ARC = { cx: 800, cy: 730, rx: 690, ry: 290 };
-function soloTilePos(P, i) {
-  const n = P.tiles.length, a = Math.PI * (.98 + 1.04 * i / (n - 1)), A = SOLO_ARC;
-  const x = A.cx + Math.cos(a) * A.rx, y = A.cy + Math.sin(a) * A.ry, s = .72 + .45 * (y - (A.cy - A.ry)) / (A.ry * 1.2);
-  return { x, y, s };
+const SOLO_C = { cx: 800, cy: 585, R: 375 };
+function soloTilePos(P, i) {  // cercle parfait, vu du dessus, en partant du haut
+  const n = P.tiles.length, a = -Math.PI / 2 + i / n * 6.283;
+  return { x: SOLO_C.cx + Math.cos(a) * SOLO_C.R, y: SOLO_C.cy + Math.sin(a) * SOLO_C.R, s: 1 };
 }
 function soloDisc(c, x, y, s, tl, on, now) {
-  const col = { rose: ['#f05fb4', '#ffd1ec'], bleu: ['#2ec4e8', '#c6f6ff'], vert: ['#55d23c', '#d9ffc8'], or: ['#f0b52a', '#fff0b8'], creme: ['#d8cf98', '#fffbe6'], blanc: ['#dfe6ec', '#ffffff'] }[tl];
-  const lift = on ? 8 * s : 0, rx = 108 * s, ry = 42 * s; y -= lift;
+  const col = { rouge: ['#e8344a', '#ffd0c8'], rose: ['#f05fb4', '#ffd1ec'], bleu: ['#2ec4e8', '#c6f6ff'], vert: ['#55d23c', '#d9ffc8'], or: ['#f0b52a', '#fff0b8'], creme: ['#d8cf98', '#fffbe6'], blanc: ['#dfe6ec', '#ffffff'] }[tl];
+  const rx = 62 * s, ry = 62 * s;
   c.save();
-  c.fillStyle = '#8a7c66'; c.beginPath(); c.ellipse(x, y + 10 * s, rx + 10 * s, ry + 8 * s, 0, 0, 6.283); c.fill();             // socle de pierre
-  c.fillStyle = tl === 'blanc' ? '#e07a2e' : '#b9ab8e'; c.beginPath(); c.ellipse(x, y + 2 * s, rx + 6 * s, ry + 5 * s, 0, 0, 6.283); c.fill();
+  c.fillStyle = 'rgba(20,40,40,.35)'; c.beginPath(); c.ellipse(x + 4, y + 8, rx + 12, ry + 12, 0, 0, 6.283); c.fill();             // socle de pierre
+  c.fillStyle = tl === 'blanc' ? '#e07a2e' : '#cfc7b0'; c.beginPath(); c.ellipse(x, y, rx + 10, ry + 10, 0, 0, 6.283); c.fill(); c.strokeStyle = '#8a7c66'; c.lineWidth = 2; c.stroke();
   const g = c.createRadialGradient(x - rx * .3, y - ry * .4, 4, x, y, rx); g.addColorStop(0, col[1]); g.addColorStop(1, col[0]);
   c.fillStyle = g; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 6.283); c.fill();
   c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2.5 * s;
   if (tl === 'rose' || tl === 'creme') for (let k = 0; k < 4; k++) { const a = now / 1600 + k * 1.571; c.beginPath(); c.ellipse(x, y, rx * .55, ry * .55, 0, a, a + 1.2); c.stroke(); }
+  if (tl === 'rouge') { c.beginPath(); c.moveTo(x, y - ry * .55); c.lineTo(x + rx * .45, y); c.lineTo(x, y + ry * .55); c.lineTo(x - rx * .45, y); c.closePath(); c.stroke(); c.beginPath(); c.moveTo(x, y - ry * .3); c.lineTo(x + rx * .22, y); c.lineTo(x, y + ry * .3); c.lineTo(x - rx * .22, y); c.closePath(); c.stroke(); }
   if (tl === 'bleu' || tl === 'vert') { const m = tl === 'vert' ? [-.35, .35] : [0]; m.forEach(o => { const cx = x + o * rx, w = rx * .26, h = ry * .5; c.beginPath(); c.moveTo(cx, y - h); c.lineTo(cx + w, y); c.lineTo(cx, y + h); c.lineTo(cx - w, y); c.closePath(); c.stroke(); }); }
   if (tl === 'or') { c.fillStyle = '#8a5a10'; c.beginPath(); c.roundRect(x - 5 * s, y - ry * .62, 10 * s, ry * .8, 4 * s); c.fill(); c.beginPath(); c.ellipse(x, y + ry * .45, 6 * s, 4 * s, 0, 0, 6.283); c.fill(); }
   if (tl === 'blanc') {  // emblème : flocon-lanterne gravé dans la nacre
@@ -2481,46 +2481,35 @@ function soloDisc(c, x, y, s, tl, on, now) {
   c.restore();
 }
 function soloScene(c, now) {
-  if (!soloScene.bg) {  // décor fixe, dessiné une fois
+  const C = SOLO_C;
+  if (!soloScene.bg2) {  // décor fixe vu du dessus, dessiné une fois
     const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 1080; const g = cv.getContext('2d');
-    const sky = g.createLinearGradient(0, 0, 0, 520); sky.addColorStop(0, '#5f95cf'); sky.addColorStop(1, '#bfe0ef'); g.fillStyle = sky; g.fillRect(0, 0, 1600, 560);
-    // treillis et lierre au fond
-    g.fillStyle = '#7d8f8c'; g.fillRect(0, 140, 1600, 420); g.strokeStyle = 'rgba(40,70,60,.55)'; g.lineWidth = 3;
-    for (let x = -400; x < 1600; x += 40) { g.beginPath(); g.moveTo(x, 140); g.lineTo(x + 420, 560); g.stroke(); g.beginPath(); g.moveTo(x + 420, 140); g.lineTo(x, 560); g.stroke(); }
-    g.fillStyle = sky; g.fillRect(560, 0, 480, 250);
-    // cascade centrale dans une arche
-    g.fillStyle = '#b8c7c2'; g.beginPath(); g.roundRect(600, 150, 400, 330, [200, 200, 0, 0]); g.fill();
-    g.fillStyle = '#9fb3ad'; g.beginPath(); g.roundRect(640, 190, 320, 290, [160, 160, 0, 0]); g.fill();
-    const wf = g.createLinearGradient(0, 260, 0, 470); wf.addColorStop(0, '#2b7fc4'); wf.addColorStop(1, '#7ad0f0'); g.fillStyle = wf; g.fillRect(690, 260, 220, 210);
-    g.fillStyle = '#c9d6d2'; g.beginPath(); g.ellipse(800, 255, 150, 40, 0, 0, 6.283); g.fill(); g.fillStyle = '#6fb5a8'; g.beginPath(); g.ellipse(745, 230, 26, 18, 0, 0, 6.283); g.ellipse(855, 230, 26, 18, 0, 0, 6.283); g.fill();
-    // kiosques
-    [430, 1170].forEach(x => { g.fillStyle = '#c4cfc9'; g.beginPath(); g.roundRect(x - 110, 250, 220, 260, [110, 110, 8, 8]); g.fill(); g.fillStyle = '#2f4a40'; g.beginPath(); g.roundRect(x - 80, 320, 160, 170, [60, 60, 0, 0]); g.fill();
-      for (let k = 0; k < 5; k++) { g.fillStyle = '#e9f2ee'; g.fillRect(x - 70 + k * 35, 330, 8, 160); const lg = g.createRadialGradient(x - 66 + k * 35, 340, 1, x - 66 + k * 35, 340, 14); lg.addColorStop(0, '#d8f7ff'); lg.addColorStop(1, 'rgba(120,200,255,0)'); g.fillStyle = lg; g.beginPath(); g.arc(x - 66 + k * 35, 340, 14, 0, 6.283); g.fill(); }
-      g.fillStyle = '#4aa8b8'; g.beginPath(); g.ellipse(x, 250, 90, 26, 0, Math.PI, 0); g.fill(); g.fillStyle = '#e07a2e'; g.fillRect(x - 100, 500, 200, 10); });
-    // pelouse et allée de pierre
-    const lawn = g.createLinearGradient(0, 480, 0, 1080); lawn.addColorStop(0, '#5f8a3a'); lawn.addColorStop(1, '#3f6a24'); g.fillStyle = lawn; g.fillRect(0, 470, 1600, 610);
-    g.fillStyle = '#b9b3a2'; g.beginPath(); g.ellipse(800, 760, 520, 230, 0, 0, 6.283); g.fill();
-    g.fillStyle = '#6c9c3e'; g.beginPath(); g.ellipse(800, 760, 495, 214, 0, 0, 6.283); g.fill();
-    for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; g.strokeStyle = '#c9c1aa'; g.lineWidth = 10; g.beginPath(); g.moveTo(800 + Math.cos(a) * 330, 760 + Math.sin(a) * 140); g.quadraticCurveTo(800 + Math.cos(a + .26) * 430, 760 + Math.sin(a + .26) * 190, 800 + Math.cos(a) * 495, 760 + Math.sin(a) * 214); g.stroke(); }
+    g.fillStyle = '#2f5a3a'; g.fillRect(0, 0, 1600, 1080);
+    // bassin d'eau turquoise en anneau
+    const wa = g.createRadialGradient(C.cx, C.cy, 300, C.cx, C.cy, 620); wa.addColorStop(0, '#3fb8d0'); wa.addColorStop(1, '#1d6f8f'); g.fillStyle = wa; g.beginPath(); g.arc(C.cx, C.cy, 610, 0, 6.283); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 3; for (let r = 470; r < 610; r += 28) { g.beginPath(); g.arc(C.cx, C.cy, r, 0, 6.283); g.stroke(); }
+    // jardin et colonnes aux coins, avec roses
+    [[0, 0], [1600, 0], [0, 1080], [1600, 1080]].forEach(([x, y]) => { g.fillStyle = '#3d6b2e'; g.beginPath(); g.arc(x, y, 420, 0, 6.283); g.fill();
+      for (let k = 0; k < 40; k++) { const a = k * 2.4, r = 120 + (k * 53) % 280; g.fillStyle = k % 3 ? '#e85f8c' : '#f3a8c4'; g.beginPath(); g.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, 7, 0, 6.283); g.fill(); } });
+    for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, x = C.cx + Math.cos(a) * 640, y = C.cy + Math.sin(a) * 640; g.fillStyle = '#c9d2cf'; g.beginPath(); g.arc(x, y, 34, 0, 6.283); g.fill(); g.strokeStyle = '#7d8f8c'; g.lineWidth = 4; g.stroke(); g.strokeStyle = '#3d6b2e'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 26, a, a + 3); g.stroke(); }
+    // plate-forme de pierre et pelouse
+    g.fillStyle = '#cfc7b0'; g.beginPath(); g.arc(C.cx, C.cy, 455, 0, 6.283); g.fill(); g.strokeStyle = '#8a7c66'; g.lineWidth = 4; g.stroke();
+    g.fillStyle = '#6c9c3e'; g.beginPath(); g.arc(C.cx, C.cy, 300, 0, 6.283); g.fill();
+    g.strokeStyle = '#c9c1aa'; g.lineWidth = 9; for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; g.beginPath(); g.moveTo(C.cx + Math.cos(a) * 225, C.cy + Math.sin(a) * 225); g.quadraticCurveTo(C.cx + Math.cos(a + .26) * 270, C.cy + Math.sin(a + .26) * 270, C.cx + Math.cos(a) * 300, C.cy + Math.sin(a) * 300); g.stroke(); }
     // rosace en mosaïque
-    [[330, 142, '#c9c1aa'], [300, 128, '#3a3428'], [270, 116, '#e9e3cf'], [240, 104, '#2f6fb8'], [210, 90, '#f4efde']].forEach(([rx, ry, col]) => { g.fillStyle = col; g.beginPath(); g.ellipse(800, 760, rx, ry, 0, 0, 6.283); g.fill(); });
-    for (let k = 0; k < 36; k++) { const a = k / 36 * 6.283; g.fillStyle = k % 2 ? '#5aa7e6' : '#d98a2a'; g.beginPath(); g.ellipse(800 + Math.cos(a) * 255, 760 + Math.sin(a) * 110, 9, 5, 0, 0, 6.283); g.fill(); }
-    g.strokeStyle = '#3c7cc0'; g.lineWidth = 6; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; g.beginPath(); g.moveTo(800, 760); g.quadraticCurveTo(800 + Math.cos(a + .5) * 150, 760 + Math.sin(a + .5) * 64, 800 + Math.cos(a) * 190, 760 + Math.sin(a) * 82); g.stroke(); }
-    g.fillStyle = '#2f6fb8'; g.beginPath(); g.ellipse(800, 760, 34, 15, 0, 0, 6.283); g.fill();
-    // colonnes au premier plan et sur les côtés, avec lierre et roses
-    [[60, 1.3], [250, 1], [1350, 1], [1540, 1.3]].forEach(([x, k]) => { g.fillStyle = '#c9d2cf'; g.fillRect(x - 28 * k, 0, 56 * k, 1080); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x + 10 * k, 0, 18 * k, 1080);
-      g.strokeStyle = '#3d6b2e'; g.lineWidth = 5; g.beginPath(); for (let y = 0; y < 1080; y += 30) g.lineTo(x + Math.sin(y / 40) * 26 * k, y); g.stroke();
-      for (let y = 40; y < 1000; y += 70) { g.fillStyle = '#e85f8c'; g.beginPath(); g.arc(x + Math.sin(y / 40) * 26 * k, y, 6 * k, 0, 6.283); g.fill(); } });
-    soloScene.bg = cv;
+    [[235, '#c9c1aa'], [218, '#3a3428'], [198, '#e9e3cf'], [176, '#2f6fb8'], [152, '#f4efde']].forEach(([r, col]) => { g.fillStyle = col; g.beginPath(); g.arc(C.cx, C.cy, r, 0, 6.283); g.fill(); });
+    for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283; g.fillStyle = k % 2 ? '#5aa7e6' : '#d98a2a'; g.beginPath(); g.arc(C.cx + Math.cos(a) * 187, C.cy + Math.sin(a) * 187, 6, 0, 6.283); g.fill(); }
+    g.strokeStyle = '#3c7cc0'; g.lineWidth = 6; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; g.beginPath(); g.moveTo(C.cx, C.cy); g.quadraticCurveTo(C.cx + Math.cos(a + .5) * 110, C.cy + Math.sin(a + .5) * 110, C.cx + Math.cos(a) * 140, C.cy + Math.sin(a) * 140); g.stroke(); }
+    g.fillStyle = '#2f6fb8'; g.beginPath(); g.arc(C.cx, C.cy, 26, 0, 6.283); g.fill();
+    soloScene.bg2 = cv;
   }
-  c.drawImage(soloScene.bg, 0, 0);
-  // lanternes-bulles bleues qui pulsent sur les colonnes
-  [[60, 1.3], [250, 1], [1350, 1], [1540, 1.3]].forEach(([x, k], j) => { for (let q = 0; q < 4; q++) { const y = 150 + q * 120 * k, p = .75 + .25 * Math.sin(now / 400 + q + j);
-    const gg = c.createRadialGradient(x, y, 3, x, y, 56 * k); gg.addColorStop(0, `rgba(170,235,255,${p})`); gg.addColorStop(.45, `rgba(60,170,240,${.75 * p})`); gg.addColorStop(1, 'rgba(60,170,240,0)'); c.fillStyle = gg; c.beginPath(); c.arc(x, y, 56 * k, 0, 6.283); c.fill();
-    c.fillStyle = `rgba(90,190,250,${.9})`; c.beginPath(); c.ellipse(x, y, 28 * k, 34 * k, 0, 0, 6.283); c.fill(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(x - 8 * k, y - 10 * k, 7 * k, 10 * k, 0, 0, 6.283); c.fill(); } });
-  // eau qui coule
-  c.save(); c.beginPath(); c.rect(690, 260, 220, 210); c.clip(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3;
-  for (let k = 0; k < 14; k++) { const x = 696 + k * 16, o = (now / 6 + k * 37) % 210; c.beginPath(); c.moveTo(x, 260 + o); c.lineTo(x, 300 + o); c.stroke(); } c.restore();
+  c.drawImage(soloScene.bg2, 0, 0);
+  // lanternes-bulles bleues qui pulsent entre les colonnes
+  for (let k = 0; k < 16; k++) { const a = (k + .5) / 16 * 6.283, x = C.cx + Math.cos(a) * 640, y = C.cy + Math.sin(a) * 640, p = .75 + .25 * Math.sin(now / 400 + k);
+    const gg = c.createRadialGradient(x, y, 3, x, y, 50); gg.addColorStop(0, `rgba(170,235,255,${p})`); gg.addColorStop(.45, `rgba(60,170,240,${.7 * p})`); gg.addColorStop(1, 'rgba(60,170,240,0)'); c.fillStyle = gg; c.beginPath(); c.arc(x, y, 50, 0, 6.283); c.fill();
+    c.fillStyle = 'rgba(90,190,250,.9)'; c.beginPath(); c.arc(x, y, 20, 0, 6.283); c.fill(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(x - 6, y - 6, 6, 0, 6.283); c.fill(); }
+  // reflets sur l'eau
+  c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 3; for (let k = 0; k < 10; k++) { const a = now / 6000 + k * .628, r = 520 + 40 * Math.sin(now / 900 + k); c.beginPath(); c.arc(C.cx, C.cy, r, a, a + .25); c.stroke(); }
 }
 // Vieille carte en peau de glaucus qui se déplie
 function soloMap(c, t, now) {
@@ -2547,15 +2536,20 @@ function soloMap(c, t, now) {
 }
 function drawSolo(c, P, t, R, now) {
   const S = SOLO, n = P.tiles.length, idx = soloIdx(P, t), wp = soloTilePos(P, P.W);
+  c.fillStyle = '#2f5a3a'; c.fillRect(0, 0, 1600, 1080);
+  // tout le cercle visible sous le bandeau, et rond quel que soit le format de l'écran (le canevas est étiré à l'affichage)
+  const cv = c.canvas, asp = cv.clientWidth && cv.clientHeight ? (cv.clientWidth / 1600) / (cv.clientHeight / 1080) : 1, sy = Math.min(1.6, Math.max(.6, asp));
+  const zk = .84 * Math.min(1, 1 / sy);
+  c.save(); c.translate(800, 585); c.scale(zk, zk * sy); c.translate(-800, -585);
   soloScene(c, now);
   // disques (du fond vers l'avant)
   P.tiles.map((tl, i) => ({ tl, i, ...soloTilePos(P, i) })).sort((a, b) => a.y - b.y).forEach(o => soloDisc(c, o.x, o.y, o.s, o.tl, o.i === idx, now));
   // colonne de lumière sur la case blanche
-  if (t >= S.BLANC) { const q = Math.min(1, (t - S.BLANC) / .5), gg = c.createLinearGradient(0, wp.y - 600, 0, wp.y); gg.addColorStop(0, 'rgba(255,255,240,0)'); gg.addColorStop(1, `rgba(255,255,240,${.6 * q})`);
-    c.fillStyle = gg; c.fillRect(wp.x - 70 * wp.s, wp.y - 600, 140 * wp.s, 600); }
+  if (t >= S.BLANC) { const q = Math.min(1, (t - S.BLANC) / .5), p = .8 + .2 * Math.sin(now / 120), gg = c.createRadialGradient(wp.x, wp.y, 10, wp.x, wp.y, 190); gg.addColorStop(0, `rgba(255,255,240,${.85 * q * p})`); gg.addColorStop(1, 'rgba(255,255,240,0)');
+    c.fillStyle = gg; c.beginPath(); c.arc(wp.x, wp.y, 190, 0, 6.283); c.fill(); }
   // mascotte qui sort de la case blanche, puis le cadeau vole vers le joueur
-  const PX = 800, PY0 = 1110, PYc = 790;
-  if (t >= S.LUTIN) { const q = t - S.LUTIN, pop = Math.min(1, q / .6); drawLutin(c, wp.x, wp.y - 70 - 40 * Math.sin(pop * Math.PI / 2), .5 + .7 * pop + (q < .8 ? Math.sin(q * 20) * .05 : 0), now); }
+  const PX = 800, PY0 = 1110, PYc = SOLO_C.cy + 40;
+  if (t >= S.LUTIN) { const q = t - S.LUTIN, pop = Math.min(1, q / .6); drawLutin(c, wp.x, wp.y - 40 - 30 * Math.sin(pop * Math.PI / 2), .5 + .6 * pop + (q < .8 ? Math.sin(q * 20) * .05 : 0), now); }
   if (t >= S.GIFT && t < S.GIFT + 1) { const q = t - S.GIFT, x = wp.x + (PX + 50 - wp.x) * q, y = wp.y - 120 + (PYc - 60 - (wp.y - 120)) * q - Math.sin(q * Math.PI) * 200; drawGift(c, x, y, 60, 52, '#c8242f', 4, 1, now); }
   if (t >= S.GIFT + 1) drawGift(c, PX + 60, PYc - 20, 56, 48, '#c8242f', 4, 1, now);
   // joueur : ouvre la carte, entre dans le jardin, regarde la roue, s'émerveille, saute de joie
@@ -2572,9 +2566,10 @@ function drawSolo(c, P, t, R, now) {
   if (t >= S.MAP) nameTag(c, P.winner, PX, top - 6, 1.2);
   // texte « CASE BLANCHE ! »
   if (t >= S.BLANC && t < S.BLANC + 1.8) { const q = t - S.BLANC; c.save(); c.globalAlpha = Math.min(1, q / .2) * (q > 1.4 ? 1 - (q - 1.4) / .4 : 1); c.font = '900 80px "Playfair Display", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.lineWidth = 12; c.strokeStyle = '#2b1a10'; c.strokeText('CASE BLANCHE !', 800, 470); c.fillStyle = '#fff8ea'; c.fillText('CASE BLANCHE !', 800, 470); c.restore(); }
+    c.lineWidth = 12; c.strokeStyle = '#2b1a10'; c.strokeText('CASE BLANCHE !', 800, SOLO_C.cy - 60); c.fillStyle = '#fff8ea'; c.fillText('CASE BLANCHE !', 800, SOLO_C.cy - 60); c.restore(); }
   // bulle de la mascotte
-  if (t >= S.LUTIN + .8 && t < S.END - .6) drawBubble(c, `Bravo, ${P.winner} ! Tu as suivi la vieille carte jusqu'ici… et le sanctuaire te réservait son trésor. Joyeux Noël !`, wp.x, wp.y - 210, Math.min(1, (t - S.LUTIN - .8) / .25));
+  if (t >= S.LUTIN + .8 && t < S.END - .6) drawBubble(c, `Bravo, ${P.winner} ! Tu as suivi la vieille carte jusqu'ici… et le sanctuaire te réservait son trésor. Joyeux Noël !`, wp.x, wp.y - 110, Math.min(1, (t - S.LUTIN - .8) / .25));
+  c.restore();
   // intro : la carte se déplie, puis le sanctuaire apparaît
   if (t < S.MAP + .6) { const fade = 1 - Math.min(1, Math.max(0, (t - S.MAP + .2) / .8));
     c.save(); c.globalAlpha = fade; c.fillStyle = '#1a120b'; c.fillRect(0, 0, 1600, 1080);
