@@ -605,7 +605,9 @@ function computeDraws(c, upto) {
       if (f.vide) { res[d] = { vide: true, fige: true }; continue; }
       if (f.tour > tour) { tour = f.tour; won = new Set(); }
       const i = lotsLeft.indexOf(f.lot); if (i >= 0) lotsLeft.splice(i, 1);
-      won.add(f.gagnant); gains[f.gagnant] = (gains[f.gagnant] || 0) + valeur(f.lot); res[d] = { ...f, fige: true, pool: eligible.includes(f.gagnant) ? eligible : [...eligible, f.gagnant] }; continue;
+      // même tirage qu'au jour J : seuls ceux qui n'ont pas encore gagné dans ce tour participent
+      let fp = eligible.filter(n => !won.has(n)); if (!fp.length) fp = eligible.slice(); if (!fp.includes(f.gagnant)) fp.push(f.gagnant);
+      won.add(f.gagnant); gains[f.gagnant] = (gains[f.gagnant] || 0) + valeur(f.lot); res[d] = { ...f, fige: true, pool: fp }; continue;
     }
     if (!eligible.length || !lotsLeft.length) { res[d] = { vide: true }; continue; }
     let pool = eligible.filter(n => !won.has(n));
