@@ -760,7 +760,7 @@
     }
   },
   "jackpot": {
-    "maj": "2026-12-03T17:05:51.558Z",
+    "maj": "2026-12-03T17:06:00.082Z",
     "items": [
       {
         "nom": "Anneau de récupération",
@@ -809,7 +809,7 @@
         "type": "boucle",
         "luxe": true,
         "prix": 30000,
-        "qte": 177
+        "qte": 200
       },
       {
         "nom": "Collier de récupération luxueux",
