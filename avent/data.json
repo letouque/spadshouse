@@ -752,6 +752,11 @@
       "gagnant": "Ela",
       "lot": 15,
       "tour": 1
+    },
+    "3": {
+      "gagnant": "Eleiyn",
+      "lot": 0,
+      "tour": 1
     }
   },
   "jackpot": {
@@ -1326,7 +1331,7 @@
     },
     "6": {
       "gagnant": "Ela",
-      "lot": 9,
+      "lot": 12,
       "jeu": "gp",
       "circuit": "foret"
     },
