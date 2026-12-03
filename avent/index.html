@@ -2381,32 +2381,49 @@ function drawGift(c, x, y, w, h, col, stage, k, now) {
   if (stage > 3 || (stage === 3 && k > 0)) { const s = stage > 3 ? 1 : k; c.fillStyle = '#e8322c'; c.save(); c.translate(x, y - h); c.scale(s, s); c.beginPath(); c.ellipse(-w * .14, -h * .06, w * .14, h * .1, -.4, 0, 6.283); c.ellipse(w * .14, -h * .06, w * .14, h * .1, .4, 0, 6.283); c.fill(); c.beginPath(); c.arc(0, -h * .04, w * .05, 0, 6.283); c.fill(); c.restore(); }
 }
 /* ===== Tableau solo : le Lutin du Trésor ===== */
+// Tirage solo : la vieille carte en peau de glaucus mène au sanctuaire-jardin, la roue des disques décide.
+const SOLO = { MAP: 3.6, WALK: 5.4, SPIN: 5.6, STOP: 10.6, STEP: 4, LUTIN: 19.6, GIFT: 22.4, END: 26.5 };
+SOLO.BLANC = SOLO.STOP + 2 * SOLO.STEP;
 function planSolo(d, nom) {
   const info = { [nom]: { nom, color: playerColor(0) } }, rng = mkRng(d, 'solo');
-  const tiles = shuffleR(rng, ['⚔️', '💰', '🗝️', '❓', '💎', '🍀', '⚔️', '💰', '❓', '💎', '🍀']); const W = 3 + Math.floor(rng() * 8); tiles.splice(W, 0, 'blanc');
-  const ticker = [{ t: .3, txt: `🗺️ ${nom} déroule la carte au trésor du jour…` }, { t: 1.6, txt: '🎲 La roue des cases tourne…' }, { t: 6.6, txt: '⬜ CASE BLANCHE ! Pas d\'adversaire aujourd\'hui !' }, { t: 8, txt: `🏮 Le Lutin du Trésor sort du coffre pour ${nom} !` }, { t: 10.2, txt: `🎁 ${nom} reçoit son cadeau sans combattre !` }];
+  const base = ['rose', 'bleu', 'or', 'rose', 'creme', 'vert', 'rose', 'bleu', 'creme', 'vert'];
+  const tiles = shuffleR(rng, base), W = 3 + Math.floor(rng() * 6); tiles.splice(W, 0, 'blanc');
+  const S = SOLO, ticker = [
+    { t: .3, txt: `🗺️ ${nom} déplie une vieille carte en peau de glaucus…` },
+    { t: 1.9, txt: '✨ Un chemin lumineux s\'y dessine… il mène à un sanctuaire oublié !' },
+    { t: 3.8, txt: `🌿 ${nom} entre dans le jardin secret… mais il n'y a personne d'autre ici ?` },
+    { t: S.SPIN, txt: '🎲 Seul en lice aujourd\'hui : la roue des trésors va décider !' },
+    { t: S.STOP, txt: '😮 La roue s\'arrête… mais pas sur la bonne case !' },
+    { t: S.STOP + S.STEP, txt: '➡️ Oh ! Elle avance encore d\'une case…' },
+    { t: S.BLANC, txt: '⬜ CASE BLANCHE ! Ni piège, ni adversaire : le trésor t\'attend !' },
+    { t: S.LUTIN, txt: '🏮 Quelqu\'un sort de la lumière…' },
+    { t: S.GIFT + .4, txt: `🎁 ${nom} reçoit son cadeau ! Joyeux Noël !` }];
   const P = {
-    d, title: 'Carte au trésor', panelTitle: 'Joueur', bg: '#2b1a10', players: [nom], info, tiles, W, ticker, bubbles: [], winner: nom, solo: true, noReplay: true, noPodium: true,
-    slowA: 14, slowB: 14, Tend: 14, replayA: 0, replayB: 1, replayText: '',
+    d, title: 'Carte au trésor', panelTitle: 'Joueur', bg: '#163a2c', players: [nom], info, tiles, W, ticker, bubbles: [], winner: nom, solo: true, noReplay: true, noPodium: true,
+    slowA: S.END, slowB: S.END, Tend: S.END, replayA: 0, replayB: 1, replayText: '',
     focus: () => ({ x: 800, y: 560 }),
-    status: t => t >= 6.6 ? { txt: '⬜ CASE BLANCHE', hot: true } : { txt: '🗺️ TRÉSOR' },
+    status: t => t >= S.BLANC ? { txt: '⬜ CASE BLANCHE', hot: true } : t >= S.SPIN ? { txt: '🎲 LA ROUE TOURNE' } : { txt: '🗺️ CARTE AU TRÉSOR' },
     anchor: () => null,
-    panel: t => [{ nom, color: info[nom].color, win: t >= 10.2, sub: t >= 10.2 ? 'cadeau reçu !' : 'seul en lice' }],
+    panel: t => [{ nom, color: info[nom].color, win: t >= S.GIFT + .4, sub: t >= S.GIFT + .4 ? 'cadeau reçu !' : 'seul en lice' }],
     draw: (c, t, R, now) => drawSolo(c, P, t, R, now),
     sound: (t, R, replay, now) => {
-      const idx = soloIdx(P, t); if (R.si !== idx && t < 6.6) { R.si = idx; tone(900, 0, .05, 'square', .05); }
-      if (!R.s1 && t >= 6.6) { R.s1 = 1; [784, 988, 1175].forEach((f, i) => tone(f, i * .1, .25, 'triangle', .1)); }
-      if (!R.s2 && t >= 7.8) { R.s2 = 1; boing(); }
-      if (!R.s3 && t >= 10.2) { R.s3 = 1; jingle(); crowd(); confettiBurst(R, 290, 860, 240); }
-      if (t >= 10.2 && t < 13 && now - (R.lastFw || 0) > 450) { R.lastFw = now; burst(R, 200 + Math.random() * 1200, 160 + Math.random() * 200); }
+      const idx = soloIdx(P, t); if (t >= S.SPIN && R.si !== idx) { R.si = idx; tone(t < S.STOP ? 900 : 700, 0, t < S.STOP ? .05 : .12, 'square', .06); }
+      if (!R.s0 && t >= S.STOP) { R.s0 = 1; boing(); }
+      if (!R.s1 && t >= S.BLANC) { R.s1 = 1; [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .1, .3, 'triangle', .1)); }
+      if (!R.s3 && t >= S.GIFT + .4) { R.s3 = 1; jingle(); crowd(); confettiBurst(R, 800, 800, 240); }
+      if (t >= S.GIFT + .4 && t < S.END - 1 && now - (R.lastFw || 0) > 450) { R.lastFw = now; burst(R, 200 + Math.random() * 1200, 160 + Math.random() * 200); }
     }
   };
   return P;
 }
+// Case allumée : la roue tourne 2 fois, s'arrête 2 cases avant la blanche, puis avance d'une case toutes les 4 s.
 function soloIdx(P, t) {
-  const n = P.tiles.length, tot = n * 3 + P.W; // 3 tours puis arrêt sur la case blanche
-  const u = Math.min(1, Math.max(0, (t - 1.6) / 5)), e = 1 - Math.pow(1 - u, 3);
-  return Math.floor(e * tot) % n;
+  const n = P.tiles.length, S = SOLO;
+  if (t < S.SPIN) return -1;
+  if (t >= S.BLANC) return P.W;
+  if (t >= S.STOP) return (P.W - 2 + Math.floor((t - S.STOP) / S.STEP) + n) % n;
+  const tot = n * 2 + ((P.W - 2 + n) % n), u = (t - S.SPIN) / (S.STOP - S.SPIN), e = 1 - Math.pow(1 - u, 3);
+  return Math.min(tot, Math.floor(e * tot + .0001)) % n;
 }
 function drawLutin(c, x, y, s, now) {
   c.save(); c.translate(x, y); c.scale(s, s);
@@ -2435,71 +2452,136 @@ function drawLutin(c, x, y, s, now) {
   c.restore();
 }
 const ORB_COL = { '⚔️': ['#ff8a7a', '#b0262c'], '💰': ['#ffe9a0', '#c98a1a'], '🗝️': ['#a8f0ff', '#1f8fb0'], '❓': ['#ffb0f0', '#b0309a'], '💎': ['#9fc8ff', '#2a56c0'], '🍀': ['#b8ff9a', '#2f9a3a'], blanc: ['#ffffff', '#cfd6e0'] };
-function drawRosace(c, R0, rot, now) {
-  c.save(); c.rotate(rot);
-  const g = c.createRadialGradient(0, 0, 10, 0, 0, R0); g.addColorStop(0, '#6f86a8'); g.addColorStop(.6, '#4a5f86'); g.addColorStop(1, '#2e3d5c'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, R0, 0, 6.283); c.fill();
-  c.strokeStyle = 'rgba(255,214,120,.55)'; c.lineWidth = 2;
-  [1, .82, .62, .42, .24].forEach(k => { c.beginPath(); c.arc(0, 0, R0 * k, 0, 6.283); c.stroke(); });
-  for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; c.beginPath(); c.moveTo(Math.cos(a) * R0 * .24, Math.sin(a) * R0 * .24); c.lineTo(Math.cos(a) * R0 * .82, Math.sin(a) * R0 * .82); c.stroke(); }
-  c.fillStyle = 'rgba(255,214,120,.25)';
-  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; c.save(); c.rotate(a); c.beginPath(); c.moveTo(0, -R0 * .62); c.quadraticCurveTo(R0 * .12, -R0 * .8, 0, -R0 * .98); c.quadraticCurveTo(-R0 * .12, -R0 * .8, 0, -R0 * .62); c.fill(); c.restore(); }
-  c.fillStyle = 'rgba(255,230,150,.9)'; c.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, rr = i % 2 ? R0 * .1 : R0 * .22; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.fill();
+// Disques posés en arc autour de la rosace (perspective : ellipse)
+const SOLO_ARC = { cx: 800, cy: 730, rx: 690, ry: 290 };
+function soloTilePos(P, i) {
+  const n = P.tiles.length, a = Math.PI * (.98 + 1.04 * i / (n - 1)), A = SOLO_ARC;
+  const x = A.cx + Math.cos(a) * A.rx, y = A.cy + Math.sin(a) * A.ry, s = .72 + .45 * (y - (A.cy - A.ry)) / (A.ry * 1.2);
+  return { x, y, s };
+}
+function soloDisc(c, x, y, s, tl, on, now) {
+  const col = { rose: ['#f05fb4', '#ffd1ec'], bleu: ['#2ec4e8', '#c6f6ff'], vert: ['#55d23c', '#d9ffc8'], or: ['#f0b52a', '#fff0b8'], creme: ['#d8cf98', '#fffbe6'], blanc: ['#dfe6ec', '#ffffff'] }[tl];
+  const lift = on ? 8 * s : 0, rx = 108 * s, ry = 42 * s; y -= lift;
+  c.save();
+  c.fillStyle = '#8a7c66'; c.beginPath(); c.ellipse(x, y + 10 * s, rx + 10 * s, ry + 8 * s, 0, 0, 6.283); c.fill();             // socle de pierre
+  c.fillStyle = tl === 'blanc' ? '#e07a2e' : '#b9ab8e'; c.beginPath(); c.ellipse(x, y + 2 * s, rx + 6 * s, ry + 5 * s, 0, 0, 6.283); c.fill();
+  const g = c.createRadialGradient(x - rx * .3, y - ry * .4, 4, x, y, rx); g.addColorStop(0, col[1]); g.addColorStop(1, col[0]);
+  c.fillStyle = g; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 6.283); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2.5 * s;
+  if (tl === 'rose' || tl === 'creme') for (let k = 0; k < 4; k++) { const a = now / 1600 + k * 1.571; c.beginPath(); c.ellipse(x, y, rx * .55, ry * .55, 0, a, a + 1.2); c.stroke(); }
+  if (tl === 'bleu' || tl === 'vert') { const m = tl === 'vert' ? [-.35, .35] : [0]; m.forEach(o => { const cx = x + o * rx, w = rx * .26, h = ry * .5; c.beginPath(); c.moveTo(cx, y - h); c.lineTo(cx + w, y); c.lineTo(cx, y + h); c.lineTo(cx - w, y); c.closePath(); c.stroke(); }); }
+  if (tl === 'or') { c.fillStyle = '#8a5a10'; c.beginPath(); c.roundRect(x - 5 * s, y - ry * .62, 10 * s, ry * .8, 4 * s); c.fill(); c.beginPath(); c.ellipse(x, y + ry * .45, 6 * s, 4 * s, 0, 0, 6.283); c.fill(); }
+  if (tl === 'blanc') {  // emblème : flocon-lanterne gravé dans la nacre
+    c.strokeStyle = 'rgba(120,135,150,.85)'; c.lineWidth = 3 * s;
+    for (let k = 0; k < 6; k++) { const a = k * 1.047; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * rx * .5, y + Math.sin(a) * ry * .5); c.stroke(); }
+    c.beginPath(); c.ellipse(x, y, rx * .18, ry * .18, 0, 0, 6.283); c.stroke(); c.beginPath(); c.ellipse(x, y, rx * .62, ry * .62, 0, 0, 6.283); c.stroke();
+  }
+  if (on) { const p = .7 + .3 * Math.sin(now / 90); const gg = c.createRadialGradient(x, y, 4, x, y, rx * 1.3); gg.addColorStop(0, `rgba(255,255,230,${.95 * p})`); gg.addColorStop(1, 'rgba(255,255,230,0)'); c.fillStyle = gg; c.beginPath(); c.ellipse(x, y, rx * 1.35, ry * 1.6, 0, 0, 6.283); c.fill();
+    c.strokeStyle = `rgba(255,250,200,${p})`; c.lineWidth = 8 * s; c.beginPath(); c.ellipse(x, y, rx + 4 * s, ry + 3 * s, 0, 0, 6.283); c.stroke(); }
   c.restore();
-  c.strokeStyle = '#c99332'; c.lineWidth = 10; c.beginPath(); c.arc(0, 0, R0 + 4, 0, 6.283); c.stroke();
-  c.strokeStyle = '#ffd36b'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, R0 + 10, 0, 6.283); c.stroke();
 }
-function drawOrb(c, x, y, r, tl, on, white, now) {
-  const [l, d] = ORB_COL[tl] || ORB_COL['❓'];
-  if (on) { const gg = c.createRadialGradient(x, y, r * .6, x, y, r * 1.9); gg.addColorStop(0, white ? 'rgba(255,255,255,.8)' : 'rgba(255,220,140,.7)'); gg.addColorStop(1, 'rgba(255,220,140,0)'); c.fillStyle = gg; c.beginPath(); c.arc(x, y, r * 1.9, 0, 6.283); c.fill(); }
-  c.fillStyle = '#5b3a1a'; c.beginPath(); c.arc(x, y, r + 9, 0, 6.283); c.fill();
-  const rim = c.createLinearGradient(x, y - r, x, y + r); rim.addColorStop(0, '#ffe39a'); rim.addColorStop(1, '#a8701e'); c.fillStyle = rim; c.beginPath(); c.arc(x, y, r + 6, 0, 6.283); c.fill();
-  const g = c.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(.25, l); g.addColorStop(1, d); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
-  if (!on) { c.fillStyle = 'rgba(10,20,30,.35)'; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); }
-  if (!white) { c.font = `${r * .9}px serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tl, x, y + 3); }
-  else { c.strokeStyle = 'rgba(120,130,150,.6)'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, r * .5, 0, 6.283); c.stroke(); }
-  c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(x - r * .32, y - r * .42, r * .28, r * .14, -.5, 0, 6.283); c.fill();
+function soloScene(c, now) {
+  if (!soloScene.bg) {  // décor fixe, dessiné une fois
+    const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 1080; const g = cv.getContext('2d');
+    const sky = g.createLinearGradient(0, 0, 0, 520); sky.addColorStop(0, '#5f95cf'); sky.addColorStop(1, '#bfe0ef'); g.fillStyle = sky; g.fillRect(0, 0, 1600, 560);
+    // treillis et lierre au fond
+    g.fillStyle = '#7d8f8c'; g.fillRect(0, 140, 1600, 420); g.strokeStyle = 'rgba(40,70,60,.55)'; g.lineWidth = 3;
+    for (let x = -400; x < 1600; x += 40) { g.beginPath(); g.moveTo(x, 140); g.lineTo(x + 420, 560); g.stroke(); g.beginPath(); g.moveTo(x + 420, 140); g.lineTo(x, 560); g.stroke(); }
+    g.fillStyle = sky; g.fillRect(560, 0, 480, 250);
+    // cascade centrale dans une arche
+    g.fillStyle = '#b8c7c2'; g.beginPath(); g.roundRect(600, 150, 400, 330, [200, 200, 0, 0]); g.fill();
+    g.fillStyle = '#9fb3ad'; g.beginPath(); g.roundRect(640, 190, 320, 290, [160, 160, 0, 0]); g.fill();
+    const wf = g.createLinearGradient(0, 260, 0, 470); wf.addColorStop(0, '#2b7fc4'); wf.addColorStop(1, '#7ad0f0'); g.fillStyle = wf; g.fillRect(690, 260, 220, 210);
+    g.fillStyle = '#c9d6d2'; g.beginPath(); g.ellipse(800, 255, 150, 40, 0, 0, 6.283); g.fill(); g.fillStyle = '#6fb5a8'; g.beginPath(); g.ellipse(745, 230, 26, 18, 0, 0, 6.283); g.ellipse(855, 230, 26, 18, 0, 0, 6.283); g.fill();
+    // kiosques
+    [430, 1170].forEach(x => { g.fillStyle = '#c4cfc9'; g.beginPath(); g.roundRect(x - 110, 250, 220, 260, [110, 110, 8, 8]); g.fill(); g.fillStyle = '#2f4a40'; g.beginPath(); g.roundRect(x - 80, 320, 160, 170, [60, 60, 0, 0]); g.fill();
+      for (let k = 0; k < 5; k++) { g.fillStyle = '#e9f2ee'; g.fillRect(x - 70 + k * 35, 330, 8, 160); const lg = g.createRadialGradient(x - 66 + k * 35, 340, 1, x - 66 + k * 35, 340, 14); lg.addColorStop(0, '#d8f7ff'); lg.addColorStop(1, 'rgba(120,200,255,0)'); g.fillStyle = lg; g.beginPath(); g.arc(x - 66 + k * 35, 340, 14, 0, 6.283); g.fill(); }
+      g.fillStyle = '#4aa8b8'; g.beginPath(); g.ellipse(x, 250, 90, 26, 0, Math.PI, 0); g.fill(); g.fillStyle = '#e07a2e'; g.fillRect(x - 100, 500, 200, 10); });
+    // pelouse et allée de pierre
+    const lawn = g.createLinearGradient(0, 480, 0, 1080); lawn.addColorStop(0, '#5f8a3a'); lawn.addColorStop(1, '#3f6a24'); g.fillStyle = lawn; g.fillRect(0, 470, 1600, 610);
+    g.fillStyle = '#b9b3a2'; g.beginPath(); g.ellipse(800, 760, 520, 230, 0, 0, 6.283); g.fill();
+    g.fillStyle = '#6c9c3e'; g.beginPath(); g.ellipse(800, 760, 495, 214, 0, 0, 6.283); g.fill();
+    for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; g.strokeStyle = '#c9c1aa'; g.lineWidth = 10; g.beginPath(); g.moveTo(800 + Math.cos(a) * 330, 760 + Math.sin(a) * 140); g.quadraticCurveTo(800 + Math.cos(a + .26) * 430, 760 + Math.sin(a + .26) * 190, 800 + Math.cos(a) * 495, 760 + Math.sin(a) * 214); g.stroke(); }
+    // rosace en mosaïque
+    [[330, 142, '#c9c1aa'], [300, 128, '#3a3428'], [270, 116, '#e9e3cf'], [240, 104, '#2f6fb8'], [210, 90, '#f4efde']].forEach(([rx, ry, col]) => { g.fillStyle = col; g.beginPath(); g.ellipse(800, 760, rx, ry, 0, 0, 6.283); g.fill(); });
+    for (let k = 0; k < 36; k++) { const a = k / 36 * 6.283; g.fillStyle = k % 2 ? '#5aa7e6' : '#d98a2a'; g.beginPath(); g.ellipse(800 + Math.cos(a) * 255, 760 + Math.sin(a) * 110, 9, 5, 0, 0, 6.283); g.fill(); }
+    g.strokeStyle = '#3c7cc0'; g.lineWidth = 6; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; g.beginPath(); g.moveTo(800, 760); g.quadraticCurveTo(800 + Math.cos(a + .5) * 150, 760 + Math.sin(a + .5) * 64, 800 + Math.cos(a) * 190, 760 + Math.sin(a) * 82); g.stroke(); }
+    g.fillStyle = '#2f6fb8'; g.beginPath(); g.ellipse(800, 760, 34, 15, 0, 0, 6.283); g.fill();
+    // colonnes au premier plan et sur les côtés, avec lierre et roses
+    [[60, 1.3], [250, 1], [1350, 1], [1540, 1.3]].forEach(([x, k]) => { g.fillStyle = '#c9d2cf'; g.fillRect(x - 28 * k, 0, 56 * k, 1080); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x + 10 * k, 0, 18 * k, 1080);
+      g.strokeStyle = '#3d6b2e'; g.lineWidth = 5; g.beginPath(); for (let y = 0; y < 1080; y += 30) g.lineTo(x + Math.sin(y / 40) * 26 * k, y); g.stroke();
+      for (let y = 40; y < 1000; y += 70) { g.fillStyle = '#e85f8c'; g.beginPath(); g.arc(x + Math.sin(y / 40) * 26 * k, y, 6 * k, 0, 6.283); g.fill(); } });
+    soloScene.bg = cv;
+  }
+  c.drawImage(soloScene.bg, 0, 0);
+  // lanternes-bulles bleues qui pulsent sur les colonnes
+  [[60, 1.3], [250, 1], [1350, 1], [1540, 1.3]].forEach(([x, k], j) => { for (let q = 0; q < 4; q++) { const y = 150 + q * 120 * k, p = .75 + .25 * Math.sin(now / 400 + q + j);
+    const gg = c.createRadialGradient(x, y, 3, x, y, 56 * k); gg.addColorStop(0, `rgba(170,235,255,${p})`); gg.addColorStop(.45, `rgba(60,170,240,${.75 * p})`); gg.addColorStop(1, 'rgba(60,170,240,0)'); c.fillStyle = gg; c.beginPath(); c.arc(x, y, 56 * k, 0, 6.283); c.fill();
+    c.fillStyle = `rgba(90,190,250,${.9})`; c.beginPath(); c.ellipse(x, y, 28 * k, 34 * k, 0, 0, 6.283); c.fill(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(x - 8 * k, y - 10 * k, 7 * k, 10 * k, 0, 0, 6.283); c.fill(); } });
+  // eau qui coule
+  c.save(); c.beginPath(); c.rect(690, 260, 220, 210); c.clip(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3;
+  for (let k = 0; k < 14; k++) { const x = 696 + k * 16, o = (now / 6 + k * 37) % 210; c.beginPath(); c.moveTo(x, 260 + o); c.lineTo(x, 300 + o); c.stroke(); } c.restore();
 }
-function drawSolo(c, P, t, R, now) {
-  const bg = c.createRadialGradient(800, 575, 100, 800, 575, 950); bg.addColorStop(0, '#1d4a4f'); bg.addColorStop(.55, '#0f2a30'); bg.addColorStop(1, '#060f14'); c.fillStyle = bg; c.fillRect(0, 0, 1600, 1080);
-  // salle octogonale : piliers et lanternes vertes
-  c.save(); c.translate(800, 575);
-  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + Math.PI / 8; c.save(); c.rotate(a); c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(470, -40, 400, 80); c.fillStyle = 'rgba(201,147,50,.25)'; c.fillRect(470, -42, 400, 4); c.fillRect(470, 38, 400, 4); c.restore();
-    const lx = Math.cos(a) * 450, ly = Math.sin(a) * 420, fl = .75 + .25 * Math.sin(now / 300 + i * 1.7); const gg = c.createRadialGradient(lx, ly, 2, lx, ly, 46); gg.addColorStop(0, `rgba(140,255,190,${.9 * fl})`); gg.addColorStop(1, 'rgba(140,255,190,0)'); c.fillStyle = gg; c.beginPath(); c.arc(lx, ly, 46, 0, 6.283); c.fill(); }
-  const k = Math.min(1, t / 1.2), e = 1 - Math.pow(1 - k, 3);
-  c.globalAlpha = e; c.scale(.6 + .4 * e, .6 + .4 * e);
-  const n = P.tiles.length, idx = soloIdx(P, t), stopped = t >= 6.6, RR = 300;
-  drawRosace(c, 212, now / 9000 + (t < 6.6 ? t * .15 : 1), now);
-  P.tiles.forEach((tl, i) => { const a = -Math.PI / 2 + i / n * 6.283, x = Math.cos(a) * RR, y = Math.sin(a) * RR, white = tl === 'blanc'; drawOrb(c, x, y, 40, tl, k >= 1 && i === idx, white, now); if (white && stopped && i === idx && Math.floor(now / 200) % 2) { c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, 60, 0, 6.283); c.stroke(); } });
-  if (k >= 1) {
-    // pion du joueur sur l'orbe active
-    { const a = -Math.PI / 2 + idx / n * 6.283, px = Math.cos(a) * (RR + 78), py = Math.sin(a) * (RR + 78) - Math.abs(Math.sin(now / 120)) * (stopped ? 0 : 6); const im = imgFor(P.winner); c.fillStyle = P.info[P.winner].color; c.beginPath(); c.arc(px, py, 22, 0, 6.283); c.fill(); if (imgOk(im)) { c.save(); c.beginPath(); c.arc(px, py, 20, 0, 6.283); c.clip(); c.drawImage(im, px - 20, py - 20, 40, 40); c.restore(); } c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(px, py, 22, 0, 6.283); c.stroke(); }
-    // coffre au centre de la rosace
-    const open = Math.min(1, Math.max(0, (t - 7.6) / .4));
-    c.save(); c.translate(0, 50); c.scale(.85, .85);
-    c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(0, 52, 100, 16, 0, 0, 6.283); c.fill();
-    c.fillStyle = '#7a4a2a'; c.fillRect(-90, -10, 180, 60); c.fillStyle = '#c99332'; c.fillRect(-90, -10, 180, 8); c.fillRect(-10, -10, 20, 60); c.fillRect(-90, 42, 180, 8);
-    if (open > 0) { const gg = c.createRadialGradient(0, -10, 10, 0, -10, 180); gg.addColorStop(0, `rgba(255,230,140,${.85 * open})`); gg.addColorStop(1, 'rgba(255,230,140,0)'); c.fillStyle = gg; c.beginPath(); c.arc(0, -10, 180, 0, 6.283); c.fill(); }
-    c.save(); c.translate(-90, -10); c.rotate(-open * 1.4); c.fillStyle = '#8a5a35'; c.beginPath(); c.roundRect(0, -40, 180, 40, [20, 20, 0, 0]); c.fill(); c.fillStyle = '#c99332'; c.fillRect(0, -6, 180, 6); c.fillRect(80, -40, 20, 40); c.restore();
-    c.restore();
-    if (t >= 7.7) { const q = t - 7.7, pop = Math.min(1, q / .45), ys = 40 - 130 * Math.sin(pop * Math.PI / 2); drawLutin(c, 0, ys - 50, .4 + .8 * pop + (q < .6 ? Math.sin(q * 20) * .05 : 0), now); }
-    if (stopped && t < 8.2) { const q = t - 6.6; c.save(); c.globalAlpha = Math.min(1, q / .2) * (q > 1.3 ? 1 - (q - 1.3) / .3 : 1); c.font = '900 70px "Playfair Display", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 10; c.strokeStyle = '#0f2a30'; c.strokeText('CASE BLANCHE !', 0, -40); c.fillStyle = '#fff'; c.fillText('CASE BLANCHE !', 0, -40); c.restore(); }
+// Vieille carte en peau de glaucus qui se déplie
+function soloMap(c, t, now) {
+  const u = Math.min(1, Math.max(0, (t - .3) / 1)), e = 1 - Math.pow(1 - u, 3), W = 760 * e, H = 470, x = 800 - W / 2, y = 250;
+  if (W < 4) return;
+  c.save();
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(x + 14, y + 18, W, H, 18); c.fill();
+  const g = c.createLinearGradient(x, y, x + W, y + H); g.addColorStop(0, '#b98a52'); g.addColorStop(.5, '#d7ac6e'); g.addColorStop(1, '#a8743e'); c.fillStyle = g;
+  c.beginPath(); c.moveTo(x, y + 10); for (let k = 0; k <= 12; k++) c.lineTo(x + W * k / 12, y + (k % 2 ? 0 : 12)); for (let k = 0; k <= 8; k++) c.lineTo(x + W - (k % 2 ? 0 : 10), y + H * k / 8);
+  for (let k = 12; k >= 0; k--) c.lineTo(x + W * k / 12, y + H - (k % 2 ? 0 : 10)); for (let k = 8; k >= 0; k--) c.lineTo(x + (k % 2 ? 12 : 0), y + H * k / 8); c.closePath(); c.fill();
+  c.setLineDash([10, 8]); c.strokeStyle = '#6b4422'; c.lineWidth = 3; c.strokeRect(x + 26, y + 26, W - 52, H - 52); c.setLineDash([]);
+  if (e > .95) {
+    c.fillStyle = 'rgba(80,50,20,.18)'; [[.2, .3, 60], [.7, .6, 80], [.45, .75, 40]].forEach(([a, b, r]) => { c.beginPath(); c.arc(x + W * a, y + H * b, r, 0, 6.283); c.fill(); });
+    c.font = '34px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; [['🌲', .16, .62], ['🌲', .25, .72], ['⛰️', .3, .25], ['🌊', .82, .28], ['🌲', .62, .2]].forEach(([s, a, b]) => c.fillText(s, x + W * a, y + H * b));
+    const k = Math.min(1, Math.max(0, (t - 1.6) / 1.2)), pts = [[.12, .85], [.3, .55], [.48, .62], [.6, .4], [.78, .45], [.82, .7]];
+    c.strokeStyle = k > .99 ? `rgba(255,236,150,${.7 + .3 * Math.sin(now / 120)})` : '#7a2a1e'; c.lineWidth = 5; c.setLineDash([14, 10]); c.beginPath();
+    const tot = (pts.length - 1) * k; pts.forEach(([a, b], i) => { if (i > tot + 1) return; const f = Math.min(1, tot - i + 1); const [pa, pb] = i ? pts[i - 1] : pts[0]; const X = x + W * (pa + (a - pa) * (i ? f : 1)), Y = y + H * (pb + (b - pb) * (i ? f : 1)); i ? c.lineTo(X, Y) : c.moveTo(X, Y); });
+    c.stroke(); c.setLineDash([]);
+    if (k >= 1) { const X = x + W * .82, Y = y + H * .7, p = 1 + .15 * Math.sin(now / 150); c.save(); c.translate(X, Y); c.scale(p, p); c.strokeStyle = '#b3141f'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(-20, -20); c.lineTo(20, 20); c.moveTo(20, -20); c.lineTo(-20, 20); c.stroke(); c.restore();
+      const gg = c.createRadialGradient(X, Y, 4, X, Y, 90); gg.addColorStop(0, 'rgba(255,240,170,.8)'); gg.addColorStop(1, 'rgba(255,240,170,0)'); c.fillStyle = gg; c.beginPath(); c.arc(X, Y, 90, 0, 6.283); c.fill(); }
+    c.font = '700 30px "Playfair Display", serif'; c.fillStyle = '#4a2c16'; c.fillText('Vieille carte en peau de glaucus', 800, y + 52);
   }
   c.restore();
-  if (k < 1) return;
-  // bulle du lutin
-  if (t >= 8.4) { const q = t - 8.4; c.save(); c.font = '700 24px Inter, system-ui, sans-serif'; const txt = `Félicitations, ${P.winner} ! Personne ne t'a défié aujourd'hui… alors ce cadeau est pour toi !`; const lines = wrapText(c, txt, 330), w = Math.max(...lines.map(l => c.measureText(l).width)) + 36, h = lines.length * 30 + 22, bx = 1340, by = 330; const kk = Math.min(1, q / .2);
-    c.translate(bx - w / 2, by + h); c.scale(kk, kk); c.translate(-(bx - w / 2), -(by + h)); c.fillStyle = '#fff'; c.strokeStyle = '#2b1a10'; c.lineWidth = 3; c.beginPath(); c.roundRect(bx - w / 2, by, w, h, 18); c.fill(); c.stroke(); c.beginPath(); c.moveTo(bx - w / 2 + 30, by + h - 2); c.lineTo(870, 500); c.lineTo(bx - w / 2 + 80, by + h - 2); c.closePath(); c.fill(); c.stroke(); c.fillRect(bx - w / 2 + 32, by + h - 5, 46, 6);
-    c.fillStyle = '#2b1a10'; c.textAlign = 'center'; c.textBaseline = 'top'; lines.forEach((l, i) => c.fillText(l, bx, by + 12 + i * 30)); c.restore(); }
-  // joueur en bas à gauche, le cadeau vole vers lui
-  const PX = 230, PY = 960;
-  if (t >= 9.4) { const q = Math.min(1, (t - 9.4) / .9), x = 800 + (PX + 60 - 800) * q, y = 500 + (PY - 40 - 500) * q - Math.sin(q * Math.PI) * 220; drawGift(c, x, y, 70, 60, '#c8242f', 4, 1, now); }
-  // sprite LPC : regarde la roue, tend les bras quand le cadeau arrive, saute de joie une fois servi
-  const spr = spriteFor(P.winner), K = 2.4;
-  const top = !imgOk(spr) ? drawPerson(c, PX, PY, 1.4, P.info[P.winner].color, { img: imgFor(P.winner), arms: t >= 10.2 ? 1 : 0, wave: t >= 10.2 ? now / 150 : null })
-    : t >= 10.2 ? drawLPC(c, spr, 'jump', 2, Math.floor(now / 110) % 5, PX, PY - Math.abs(Math.sin(now / 180)) * 8, K)
-    : t >= 9.4 ? drawLPC(c, spr, 'emote', 3, Math.min(2, Math.floor((t - 9.4) * 4)), PX, PY, K)
-    : drawLPC(c, spr, 'idle', 3, Math.floor(now / 600) % 2, PX, PY, K);
-  nameTag(c, P.winner, PX, top - 6, 1.3);
+}
+function drawSolo(c, P, t, R, now) {
+  const S = SOLO, n = P.tiles.length, idx = soloIdx(P, t), wp = soloTilePos(P, P.W);
+  soloScene(c, now);
+  // disques (du fond vers l'avant)
+  P.tiles.map((tl, i) => ({ tl, i, ...soloTilePos(P, i) })).sort((a, b) => a.y - b.y).forEach(o => soloDisc(c, o.x, o.y, o.s, o.tl, o.i === idx, now));
+  // colonne de lumière sur la case blanche
+  if (t >= S.BLANC) { const q = Math.min(1, (t - S.BLANC) / .5), gg = c.createLinearGradient(0, wp.y - 600, 0, wp.y); gg.addColorStop(0, 'rgba(255,255,240,0)'); gg.addColorStop(1, `rgba(255,255,240,${.6 * q})`);
+    c.fillStyle = gg; c.fillRect(wp.x - 70 * wp.s, wp.y - 600, 140 * wp.s, 600); }
+  // mascotte qui sort de la case blanche, puis le cadeau vole vers le joueur
+  const PX = 800, PY0 = 1110, PYc = 790;
+  if (t >= S.LUTIN) { const q = t - S.LUTIN, pop = Math.min(1, q / .6); drawLutin(c, wp.x, wp.y - 70 - 40 * Math.sin(pop * Math.PI / 2), .5 + .7 * pop + (q < .8 ? Math.sin(q * 20) * .05 : 0), now); }
+  if (t >= S.GIFT && t < S.GIFT + 1) { const q = t - S.GIFT, x = wp.x + (PX + 50 - wp.x) * q, y = wp.y - 120 + (PYc - 60 - (wp.y - 120)) * q - Math.sin(q * Math.PI) * 200; drawGift(c, x, y, 60, 52, '#c8242f', 4, 1, now); }
+  if (t >= S.GIFT + 1) drawGift(c, PX + 60, PYc - 20, 56, 48, '#c8242f', 4, 1, now);
+  // joueur : ouvre la carte, entre dans le jardin, regarde la roue, s'émerveille, saute de joie
+  const spr = spriteFor(P.winner), K = 2.2;
+  const walkU = Math.min(1, Math.max(0, (t - S.MAP) / (S.WALK - S.MAP))), PY = t < S.MAP ? 1000 : PY0 + (PYc - PY0) * walkU + (t < S.MAP + .1 ? 0 : 0);
+  const py = t < S.MAP ? 1000 : t < S.WALK ? PY : PYc;
+  let top;
+  if (!imgOk(spr)) top = drawPerson(c, PX, py, 1.4, P.info[P.winner].color, { img: imgFor(P.winner), arms: t >= S.GIFT + .4 ? 1 : 0, wave: t >= S.GIFT + .4 ? now / 150 : null });
+  else if (t >= S.GIFT + .4) top = drawLPC(c, spr, 'jump', 2, Math.floor(now / 110) % 5, PX, py - Math.abs(Math.sin(now / 180)) * 8, K);
+  else if (t >= S.BLANC && t < S.BLANC + 1.4) top = drawLPC(c, spr, 'emote', 0, Math.min(2, Math.floor((t - S.BLANC) * 4)), PX, py, K);
+  else if (t >= S.MAP && t < S.WALK) top = drawLPC(c, spr, 'walk', 0, 1 + Math.floor(now / 90) % 8, PX, py, K);
+  else if (t >= S.SPIN && idx >= 0) { const ip = soloTilePos(P, idx), dir = Math.abs(ip.x - PX) < 200 ? 0 : ip.x < PX ? 1 : 3; top = drawLPC(c, spr, 'idle', dir, Math.floor(now / 600) % 2, PX, py, K); }
+  else top = drawLPC(c, spr, t < S.MAP ? 'emote' : 'idle', 0, t < S.MAP ? 1 : Math.floor(now / 600) % 2, PX, py, K);
+  if (t >= S.MAP) nameTag(c, P.winner, PX, top - 6, 1.2);
+  // texte « CASE BLANCHE ! »
+  if (t >= S.BLANC && t < S.BLANC + 1.8) { const q = t - S.BLANC; c.save(); c.globalAlpha = Math.min(1, q / .2) * (q > 1.4 ? 1 - (q - 1.4) / .4 : 1); c.font = '900 80px "Playfair Display", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineWidth = 12; c.strokeStyle = '#2b1a10'; c.strokeText('CASE BLANCHE !', 800, 470); c.fillStyle = '#fff8ea'; c.fillText('CASE BLANCHE !', 800, 470); c.restore(); }
+  // bulle de la mascotte
+  if (t >= S.LUTIN + .8 && t < S.END - .6) drawBubble(c, `Bravo, ${P.winner} ! Tu as suivi la vieille carte jusqu'ici… et le sanctuaire te réservait son trésor. Joyeux Noël !`, wp.x, wp.y - 210, Math.min(1, (t - S.LUTIN - .8) / .25));
+  // intro : la carte se déplie, puis le sanctuaire apparaît
+  if (t < S.MAP + .6) { const fade = 1 - Math.min(1, Math.max(0, (t - S.MAP + .2) / .8));
+    c.save(); c.globalAlpha = fade; c.fillStyle = '#1a120b'; c.fillRect(0, 0, 1600, 1080);
+    const vg = c.createRadialGradient(800, 480, 50, 800, 480, 700); vg.addColorStop(0, 'rgba(255,200,120,.18)'); vg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = vg; c.fillRect(0, 0, 1600, 1080);
+    soloMap(c, t, now);
+    if (imgOk(spr)) drawLPC(c, spr, 'emote', 0, 1, 800, 1010, K);
+    c.restore(); }
 }
 
 /* ===== Chaises musicales du sapin ===== */
