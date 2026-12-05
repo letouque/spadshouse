@@ -757,17 +757,27 @@
       "gagnant": "Eleiyn",
       "lot": 0,
       "tour": 1
+    },
+    "4": {
+      "gagnant": "Eggelos",
+      "lot": 19,
+      "tour": 1
+    },
+    "5": {
+      "gagnant": "Ruze",
+      "lot": 22,
+      "tour": 1
     }
   },
   "jackpot": {
-    "maj": "2026-12-03T17:06:06.797Z",
+    "maj": "2026-12-05T18:51:12.451Z",
     "items": [
       {
         "nom": "Anneau de récupération",
         "type": "anneau",
         "luxe": false,
         "prix": 8000,
-        "qte": 102
+        "qte": 107
       },
       {
         "nom": "Bracelet de récupération",
