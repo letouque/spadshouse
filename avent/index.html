@@ -286,6 +286,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
 #admDraws tr.choix select{width:100%;min-width:0;font-size:.78em;padding:3px 2px;display:block;margin:2px 0}#admDraws tr.choix td{padding-left:3px;padding-right:3px}#admDraws tr.choix td:nth-child(2){width:24%}#admDraws tr.choix td:nth-child(3){width:30%}#admDraws tr.choix td:nth-child(6){width:24%}
 .jpnoms{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:.85em}
 #admDraws select.poss-tout{background:#7a1c1c;color:#fff;border-color:#e05252}#admDraws select.poss-partiel{background:#6b4a12;color:#fff;border-color:#e0a040}#admDraws select option{background:#1d2433;color:#fff}
+.env{border:1px solid rgba(0,0,0,.12);border-left:5px solid #e05252;border-radius:10px;padding:8px 10px;margin:8px 0;background:rgba(255,255,255,.5)}.env.env-pret{border-left-color:#e0a040}.env.env-envoye{border-left-color:#4caf50;opacity:.6}.env-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.env-d{font-weight:800;color:#8a1c1c;min-width:58px}.env-l{margin:4px 0 6px;font-size:.92em}.env-l ul{margin:2px 0 0 18px;padding:0}.env-f{display:flex;flex-wrap:wrap;gap:6px}.env-f input[type=text]{flex:1;min-width:140px}
 </style>
 </head>
 <body>
@@ -380,6 +381,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
     <button data-p="pCadeaux">Cadeaux</button>
     <button data-p="pJackpot">Jackpot</button>
     <button data-p="pTirages">Tirages</button>
+    <button data-p="pCourrier">Courrier</button>
     <button data-p="pPhrases">Phrases</button>
     <button data-p="pTexte">Texte</button>
   </nav>
@@ -424,6 +426,12 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
     <p class="muted">🔴 = le gagnant a déjà ce lot, 🟠 = il en a déjà une partie (montures et mascottes vérifiées sur le Lodestone ; tenues, emotes, coiffures et objets non vérifiables). 🔒 = jour passé, résultat définitif. Pour les jours à venir, choisis le gagnant, le lot, le jeu et le circuit, ou laisse 🎲 Hasard : le tirage au sort décide (le nom affiché peut encore changer si des inscrits s'ajoutent). Un gagnant ou un lot choisi pour un jour est retiré du hasard des autres jours. Le jeu est mis en scène pour que le gagnant choisi gagne.</p>
     <div style="overflow-x:auto"><table><thead><tr><th>Jour</th><th>Gagnant</th><th>Lot</th><th>Valeur</th><th>Tour</th><th>Jeu / circuit</th></tr></thead><tbody id="admDraws"></tbody></table></div>
     <div class="row" style="margin-top:12px"><select id="testGame" aria-label="Jeu du test"><option value="">Jeu du jour</option><option value="gp">Grand Prix</option><option value="chaises">Chaises musicales</option><option value="peche">Pêche sur glace</option><option value="banquise">Banquise</option><option value="bucheron">Coupe de sapin</option><option value="solo">Tableau « tout seul »</option></select> <select id="testCirc" aria-label="Circuit du test"><option value="">Circuit du jour</option><option value="foret">Forêt enneigée</option><option value="atelier">Atelier du Père Noël</option><option value="montagne">Chalet de montagne</option><option value="village">Village de Noël</option><option value="lac">Lac gelé</option></select> <button class="btn small green" id="testLive">🏁 Tester le direct</button> <button class="btn small ghost" id="resetOpened">Refermer mes cases (vraie date)</button></div>
+  </div>
+  <div class="pane" id="pCourrier">
+    <h3>Suivi des envois <span class="muted" id="envProg"></span></h3>
+    <p class="muted">Un lot par jour déjà tiré, à envoyer par courrier en jeu. 📋 copie le nom complet du personnage pour l'adresse. Le 25, une ligne par inscrit pour sa part du jackpot.</p>
+    <div class="row"><label><input type="checkbox" id="envHide"> Masquer les envois terminés</label></div>
+    <div id="admEnvois"></div>
   </div>
   <div class="pane" id="pPhrases">
     <p class="muted">💬 Les phrases mythiques de chacun, une par ligne. Pendant chaque Grand Prix, 3 ou 4 bulles sortent au hasard de la tête de joueurs qui ont des phrases.</p>
@@ -534,7 +542,7 @@ function normalize(d) {
     return o;
   });
   d.cadeaux = Array.from({ length: 25 }, (_, i) => Object.assign({ nom: '', icone: '' }, (d.cadeaux || [])[i] || {}));
-  d.figes = d.figes || {}; d.inscrits = d.inscrits || []; d.portraits = d.portraits || {}; d.coups = d.coups || {}; d.phrases = d.phrases || {}; d.liens = d.liens || {}; d.membres = d.membres || []; d.choix = d.choix || {};
+  d.figes = d.figes || {}; d.inscrits = d.inscrits || []; d.portraits = d.portraits || {}; d.coups = d.coups || {}; d.phrases = d.phrases || {}; d.liens = d.liens || {}; d.membres = d.membres || []; d.choix = d.choix || {}; d.envois = d.envois || {};
   if (!d.jackpot || !Array.isArray(d.jackpot.items)) d.jackpot = { maj: '', items: JACKPOT_DEFAUT.map(x => ({ ...x })) };
   return d;
 }
@@ -2944,6 +2952,30 @@ $('#testGame').onchange = e => { testGame = e.target.value; };
 $('#testLive').onclick = () => { const d = Math.max(1, openDay()); $('#drawer').classList.remove('show'); testLive = { day: d, at: Date.now() + 6000 }; };
 $('#resetOpened').onclick = () => { opened = new Set(); lsSet(LS_OPENED, []); render(); toast('Cases refermées sur ce navigateur'); };
 
+// Suivi des envois de courrier : un lot par jour tiré, et le 25 une part de jackpot par inscrit
+const ENV_ST = [['', '📦 À préparer'], ['pret', '✉️ Prêt'], ['envoye', '✅ Envoyé']];
+function renderCourrier() {
+  const tb = $('#admEnvois'); if (!tb) return;
+  const all = computeDraws(data, 25), real = realOpenDay(), rows = [];
+  for (let d = 1; d <= Math.min(real, 24); d++) { const r = all[d]; if (!r || r.vide) continue; const L = lot(r.lot); rows.push({ key: String(d), d, nom: r.gagnant, quoi: (L.objets || []).map(o => `${o.nom || ('#' + o.itemId)}${o.qte > 1 ? ' ×' + o.qte : ''}`), titre: L.nom }); }
+  if (real >= 25) { const ben = jpBeneficiaires(data), part = ben.length ? Math.floor(jpTotal(data) / ben.length) : 0; ben.forEach(n => rows.push({ key: '25|' + n, d: 25, nom: n, quoi: [`${fmt(part)} gils (part du jackpot)`], titre: 'Jackpot de Noël' })); }
+  const E = data.envois || {}, done = rows.filter(x => (E[x.key] || {}).s === 'envoye').length, hide = $('#envHide').checked;
+  $('#envProg').textContent = rows.length ? `· ${done} / ${rows.length} envoyés` : '';
+  tb.innerHTML = rows.filter(x => !hide || (E[x.key] || {}).s !== 'envoye').map(x => { const e = E[x.key] || {}, m = membreDe(x.nom), full = m ? m[0] : x.nom;
+    const items = x.quoi.length === 1 && normNom(x.quoi[0]) === normNom(x.titre) ? '' : `<ul>${x.quoi.map(q => `<li>${esc(q)}</li>`).join('')}</ul>`;
+    return `<div class="env env-${e.s || 'todo'}"><div class="env-h"><span class="env-d">${x.d === 25 ? '🎄 25' : 'Jour ' + x.d}</span> <b>${esc(x.nom)}</b> <span class="muted">${esc(full)}</span> <button class="btn small ghost" data-cp="${esc(full)}" title="Copier le nom complet pour le courrier">📋</button></div>
+      <div class="env-l">🎁 <b>${esc(x.titre)}</b>${items}</div>
+      <div class="env-f"><select data-es="${esc(x.key)}" aria-label="Statut">${ENV_ST.map(([v, t]) => `<option value="${v}" ${(e.s || '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      <input type="date" data-ed="${esc(x.key)}" value="${esc(e.date || '')}" aria-label="Envoyé le">
+      <input type="text" data-en="${esc(x.key)}" value="${esc(e.note || '')}" placeholder="Note (facteur, remarque…)"></div></div>`; }).join('')
+    || `<p class="muted">${rows.length ? 'Tout est envoyé 🎉' : 'Aucun lot tiré pour l\'instant.'}</p>`;
+  const set = (key, f) => mutate(d => { const e = d.envois[key] = d.envois[key] || {}; f(e); Object.keys(e).forEach(k => { if (e[k] === '' || e[k] == null) delete e[k]; }); if (!Object.keys(e).length) delete d.envois[key]; });
+  tb.querySelectorAll('[data-es]').forEach(el => el.onchange = () => set(el.dataset.es, e => { e.s = el.value; if (el.value === 'envoye' && !e.date) e.date = parisToday(); }));
+  tb.querySelectorAll('[data-ed]').forEach(el => el.onchange = () => set(el.dataset.ed, e => { e.date = el.value; }));
+  tb.querySelectorAll('[data-en]').forEach(el => el.onchange = () => set(el.dataset.en, e => { e.note = el.value.trim(); }));
+  tb.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(b.dataset.cp).then(() => { b.textContent = '✔'; setTimeout(() => b.textContent = '📋', 1200); }); });
+  $('#envHide').onchange = renderCourrier;
+}
 function renderAdmin() {
   const list = [...data.inscrits].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
   $('#admCount').textContent = list.length;
@@ -2955,7 +2987,7 @@ function renderAdmin() {
   $('#admList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => mutate(d => { d.inscrits = d.inscrits.filter(p => p.nom !== b.dataset.del); }));
   $('#admList').querySelectorAll('.dEdit').forEach(inp => inp.onchange = () => { if (inp.value) mutate(d => { const p = d.inscrits.find(p => p.nom === inp.dataset.n); if (p) p.date = inp.value; }); });
 
-  renderJackpotAdmin(); renderPhrasesAdmin();
+  renderJackpotAdmin(); renderPhrasesAdmin(); renderCourrier();
   const all = computeDraws(data, 25), real = realOpenDay();
   $('#admDraws').innerHTML = Array.from({ length: 25 }, (_, i) => {
     const d = i + 1, r = all[d], past = d <= real, st = past ? '' : ' style="opacity:.6"';

@@ -1368,72 +1368,72 @@
       "lot": 8
     },
     "8": {
-      "gagnant": "Khal",
-      "lot": 9
+      "gagnant": "Meme",
+      "lot": 6
     },
     "9": {
       "gagnant": "Evilnaga",
-      "lot": 23
+      "lot": 2
     },
     "10": {
+      "gagnant": "Adeliah",
+      "lot": 13
+    },
+    "11": {
+      "gagnant": "Oversu",
+      "lot": 23
+    },
+    "12": {
       "gagnant": "Cugell",
       "lot": 14
     },
-    "11": {
-      "gagnant": "Myaou",
-      "lot": 6
-    },
-    "12": {
-      "gagnant": "Mayhem",
-      "lot": 13
-    },
     "13": {
-      "gagnant": "Meme",
-      "lot": 4
+      "gagnant": "Khal",
+      "lot": 12
     },
     "14": {
-      "gagnant": "Adeliah",
-      "lot": 17
+      "gagnant": "Myaou",
+      "lot": 20
     },
     "15": {
-      "gagnant": "Senji",
-      "lot": 18
+      "gagnant": "Mayhem",
+      "lot": 4
     },
     "16": {
+      "gagnant": "Horus",
+      "lot": 17
+    },
+    "17": {
+      "gagnant": "Senji",
+      "lot": 9
+    },
+    "18": {
       "gagnant": "Yuinata",
       "lot": 1
     },
-    "17": {
+    "19": {
       "gagnant": "Lana",
       "lot": 11
     },
-    "18": {
-      "gagnant": "Adeliah",
-      "lot": 21
-    },
-    "19": {
-      "gagnant": "Senji",
+    "20": {
+      "gagnant": "Felonia",
       "lot": 7
     },
-    "20": {
-      "gagnant": "T'irou",
-      "lot": 10
-    },
     "21": {
-      "gagnant": "Myaou",
+      "gagnant": "Meme",
       "lot": 5
     },
     "22": {
       "gagnant": "Khal",
-      "lot": 2
+      "lot": 21
     },
     "23": {
-      "gagnant": "Eggelos",
-      "lot": 20
+      "gagnant": "Horus",
+      "lot": 10
     },
     "24": {
-      "gagnant": "Mayhem",
-      "lot": 12
+      "gagnant": "T'irou",
+      "lot": 18
     },
     "25": {
       "lot": 24
@@ -1633,7 +1633,12 @@
         "47965",
         "49822",
         "50442"
-      ]
+      ],
+      "Oversu": [
+        "32846",
+        "49822"
+      ],
+      "Horus": []
     },
     "inconnus": {
       "T'irou": "collections privées sur le Lodestone",
