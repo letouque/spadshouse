@@ -1651,7 +1651,5 @@
       "date": "2026-12-07"
     }
   },
-  "courrierTextes": {
-    "5": "Bonjour {nom} ! 🎄\nVoici la première hotte du calendrier de l'Avent des S.P.A.D.S. : les petites douceurs des cinq premières cases, rien que pour toi. Garde-les au chaud près du feu… ou croque-les tout de suite, on ne dira rien !\nMerci de faire vivre la Compagnie Libre. Prochaine livraison le 10 décembre !\n— Le lutin postier des S.P.A.D.S."
-  }
+  "courrierTextes": {}
 }

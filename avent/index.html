@@ -436,6 +436,8 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
     <div id="crList"></div>
     <h3 style="margin-top:18px">Lots des gagnants <span class="muted" id="envProg"></span></h3>
     <p class="muted">Un envoi par jour tiré (le lot peut contenir plus de 5 objets). Le 25, une ligne par inscrit pour sa part du jackpot.</p>
+    <label class="muted">Lettre des gagnants ({nom}, {jour}, {lot} et {contenu} se remplissent à la copie)</label><textarea id="gagTxt" rows="6" style="width:100%;font:inherit"></textarea>
+    <div class="row"><button class="btn small ghost" id="gagReset">Texte par défaut</button></div>
     <div class="row"><label><input type="checkbox" id="envHide"> Masquer les envois terminés</label></div>
     <div id="admEnvois"></div>
   </div>
@@ -2961,11 +2963,13 @@ $('#resetOpened').onclick = () => { opened = new Set(); lsSet(LS_OPENED, []); re
 // Courriers des petits cadeaux : 5 envois (5, 10, 15, 20, 25 déc.), chacun avec les 5 cadeaux des jours précédents, pour tous les inscrits
 const COURRIERS = [5, 10, 15, 20, 25];
 const COURRIER_TEXTES = {
-  5: "Bonjour {nom} ! 🎄\nVoici la première hotte du calendrier de l'Avent des S.P.A.D.S. : les petites douceurs des cinq premières cases, rien que pour toi. Garde-les au chaud près du feu… ou croque-les tout de suite, on ne dira rien !\nMerci de faire vivre la Maison des baguettes. Prochaine livraison le 10 décembre !\n— Le lutin postier des S.P.A.D.S.",
-  10: "Coucou {nom} ! ❄️\nLe lutin postier a bravé la neige pour t'apporter la deuxième fournée du calendrier : cinq nouveaux petits cadeaux, un pour chaque case ouverte depuis le 6.\nInstalle-toi avec une boisson chaude, et à bientôt au coin du sapin !\nProchaine tournée le 15 décembre.\n— Le lutin postier des S.P.A.D.S.",
-  15: "Salut {nom} ! 🎁\nDéjà la moitié du calendrier ! Pour fêter ça, voici la troisième hotte : cinq gourmandises et surprises des jours 11 à 15.\nMerci d'être là chaque soir pour les tirages, l'ambiance ne serait pas la même sans toi.\nRendez-vous le 20 pour la suite !\n— Le lutin postier des S.P.A.D.S.",
-  20: "Bonsoir {nom} ! 🦌\nLes rennes sont à l'entraînement, Noël approche à grands pas… et la quatrième hotte arrive chez toi : les cinq petits cadeaux des jours 16 à 20.\nPlus que quelques cases avant le grand jour, garde de la place sous le sapin !\nDernière livraison le 25 décembre.\n— Le lutin postier des S.P.A.D.S.",
-  25: "Joyeux Noël {nom} ! 🎄✨\nVoici la dernière hotte du calendrier : les petits cadeaux des derniers jours… et ta part du jackpot de Noël, parce qu'aujourd'hui tout le monde gagne !\nMerci pour ce mois de décembre partagé, les courses, les rires et les tirages de minuit.\nDe très belles fêtes à toi, de la part de toute la Maison des baguettes !\n— Le lutin postier des S.P.A.D.S." };
+  5: "Coucou {nom} !\nBon. J'ai 19 courriers à faire, les rennes refusent de m'aider (« on s'entraîne pour le Grand Prix », qu'ils disent) et j'ai perdu mon bonnet. MAIS ta hotte est là : biscuit au gingembre, muffin au miel, biscuit aux glands, thé camomille et tarte aux pommes. 🎄\nSi tu croises un bonnet rouge, c'est le mien.\n— Le lutin des SPADS (épuisé)",
+  10: "Re-coucou {nom} !\nBonne nouvelle : j'ai retrouvé mon bonnet. Mauvaise nouvelle : il était au milieu de la banquise, et je suis allé le chercher. Plouf. 🥶\nTa hotte a survécu, elle : bretzel noir, pain de chevalier, pain de maïs, fromentée et des bûches. Les bûches, c'est pour toi… mais si tu pouvais m'en garder une pour sécher mes chaussettes.\n— Le lutin des SPADS (mouillé)",
+  15: "Salut {nom} !\nJ'ai enfin trouvé de l'aide : un renne a accepté de porter les colis contre des carottes. Il a mangé les carottes. Puis il est parti. 🦌\nBref, c'est encore moi : thé épicé, goûter sombrelinçois, biscuit au sésame, café triple crème (pour moi aussi, j'en ai besoin) et une galette des rois. Si tu as la fève, tu es roi ou reine de la maison des SPADS !\n— Le lutin des SPADS (seul, encore)",
+  20: "Bonsoir {nom} !\nTempête de neige sur Ishgard, 19 courriers, et un chocolat chaud qui me faisait de l'œil… J'en ai bu la moitié, pardon. ☕\nLe reste est intact : goûter ishgardais, tarte aux lainuchairelles, marrons glacés, croissant amandé et le chocolat chaud (à moitié plein, voyons le bon côté).\nPlus qu'une tournée. Je tiens bon.\n— Le lutin des SPADS (gelé)",
+  25: "JOYEUX NOËL {nom} ! 🎄\nDernière tournée !!! Crème brûlée, goûter de gourmand, articles mignons, gâteau de fête… et ta part du jackpot, parce qu'aujourd'hui tout le monde gagne. 💰\nMerci pour ce mois de folie à la maison des SPADS. Moi, je m'écroule sur le canapé. Réveillez-moi en janvier.\n— Le lutin des SPADS (en vacances, enfin)" };
+const LETTRE_GAGNANT = "FÉLICITATIONS {nom} !!! 🎉\nTu as gagné la case du {jour} décembre du calendrier des SPADS ! J'ai couru, glissé et râlé, mais ton lot est là : {lot}.\nDans le courrier : {contenu}.\nProfite bien, tu l'as mérité… et si tu as une minute, viens dire merci au lutin, il en a besoin. 😅\n— Le lutin des SPADS (fier de toi)";
+const gagTexte = () => (data.courrierTextes || {}).gagnant || LETTRE_GAGNANT;
 const crTexte = r => (data.courrierTextes || {})[r] || COURRIER_TEXTES[r];
 let crCur = 0;
 function renderCourriers() {
@@ -3015,13 +3019,17 @@ function renderCourrier() {
   $('#envProg').textContent = rows.length ? `· ${done} / ${rows.length} envoyés` : '';
   tb.innerHTML = rows.filter(x => !hide || (E[x.key] || {}).s !== 'envoye').map(x => { const e = E[x.key] || {}, m = membreDe(x.nom), full = m ? m[0] : x.nom;
     const items = x.quoi.length === 1 && normNom(x.quoi[0]) === normNom(x.titre) ? '' : `<ul>${x.quoi.map(q => `<li>${esc(q)}</li>`).join('')}</ul>`;
-    return `<div class="env env-${e.s || 'todo'}"><div class="env-h"><span class="env-d">${x.d === 25 ? '🎄 25' : 'Jour ' + x.d}</span> <b>${esc(x.nom)}</b> <span class="muted">${esc(full)}</span> <button class="btn small ghost" data-cp="${esc(full)}" title="Copier le nom complet pour le courrier">📋</button></div>
+    return `<div class="env env-${e.s || 'todo'}"><div class="env-h"><span class="env-d">${x.d === 25 ? '🎄 25' : 'Jour ' + x.d}</span> <b>${esc(x.nom)}</b> <span class="muted">${esc(full)}</span> <button class="btn small ghost" data-cp="${esc(full)}" title="Copier le nom complet pour le courrier">📋 nom</button>${x.d < 25 ? ` <button class="btn small ghost" data-cg="${esc(x.key)}" title="Copier la lettre du gagnant">📋 lettre</button>` : ''}</div>
       <div class="env-l">🎁 <b>${esc(x.titre)}</b>${items}</div>
       <div class="env-f"><select data-es="${esc(x.key)}" aria-label="Statut">${ENV_ST.map(([v, t]) => `<option value="${v}" ${(e.s || '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
       <input type="date" data-ed="${esc(x.key)}" value="${esc(e.date || '')}" aria-label="Envoyé le">
       <input type="text" data-en="${esc(x.key)}" value="${esc(e.note || '')}" placeholder="Note (facteur, remarque…)"></div></div>`; }).join('')
     || `<p class="muted">${rows.length ? 'Tout est envoyé 🎉' : 'Aucun lot tiré pour l\'instant.'}</p>`;
   envBind(tb, renderCourrier);
+  tb.querySelectorAll('[data-cg]').forEach(b => b.onclick = () => { const x = rows.find(r => r.key === b.dataset.cg); copyBtn(b, gagTexte().replace(/\{nom\}/g, x.nom).replace(/\{jour\}/g, x.d).replace(/\{lot\}/g, x.titre).replace(/\{contenu\}/g, x.quoi.join(', '))); });
+  const gt = $('#gagTxt'); if (gt && document.activeElement !== gt) gt.value = gagTexte();
+  if (gt) gt.onchange = () => mutate(d => { const v = gt.value.trim(); if (!v || v === LETTRE_GAGNANT) delete d.courrierTextes.gagnant; else d.courrierTextes.gagnant = v; });
+  $('#gagReset').onclick = () => mutate(d => { delete d.courrierTextes.gagnant; });
   $('#envHide').onchange = renderCourrier;
 }
 function renderAdmin() {
