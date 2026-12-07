@@ -436,7 +436,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
     <div id="crList"></div>
     <h3 style="margin-top:18px">Lots des gagnants <span class="muted" id="envProg"></span></h3>
     <p class="muted">Un envoi par jour tiré (le lot peut contenir plus de 5 objets). Le 25, une ligne par inscrit pour sa part du jackpot.</p>
-    <label class="muted">Lettre des gagnants ({nom}, {jour}, {lot} et {contenu} se remplissent à la copie)</label><textarea id="gagTxt" rows="6" style="width:100%;font:inherit"></textarea>
+    <label class="muted">Lettre des gagnants ({nom}, {jour}, {lot} se remplissent à la copie ; {contenu} = liste des objets, souvent trop long)</label><textarea id="gagTxt" rows="6" style="width:100%;font:inherit"></textarea><div class="muted" id="gagLen"></div>
     <div class="row"><button class="btn small ghost" id="gagReset">Texte par défaut</button></div>
     <div class="row"><label><input type="checkbox" id="envHide"> Masquer les envois terminés</label></div>
     <div id="admEnvois"></div>
@@ -2963,12 +2963,13 @@ $('#resetOpened').onclick = () => { opened = new Set(); lsSet(LS_OPENED, []); re
 // Courriers des petits cadeaux : 5 envois (5, 10, 15, 20, 25 déc.), chacun avec les 5 cadeaux des jours précédents, pour tous les inscrits
 const COURRIERS = [5, 10, 15, 20, 25];
 const COURRIER_TEXTES = {
-  5: "Coucou {nom} !\nBon. J'ai 19 courriers à faire, les rennes refusent de m'aider (« on s'entraîne pour le Grand Prix », qu'ils disent) et j'ai perdu mon bonnet. MAIS ta hotte est là : biscuit au gingembre, muffin au miel, biscuit aux glands, thé camomille et tarte aux pommes. 🎄\nSi tu croises un bonnet rouge, c'est le mien.\n— Le lutin des SPADS (épuisé)",
-  10: "Re-coucou {nom} !\nBonne nouvelle : j'ai retrouvé mon bonnet. Mauvaise nouvelle : il était au milieu de la banquise, et je suis allé le chercher. Plouf. 🥶\nTa hotte a survécu, elle : bretzel noir, pain de chevalier, pain de maïs, fromentée et des bûches. Les bûches, c'est pour toi… mais si tu pouvais m'en garder une pour sécher mes chaussettes.\n— Le lutin des SPADS (mouillé)",
-  15: "Salut {nom} !\nJ'ai enfin trouvé de l'aide : un renne a accepté de porter les colis contre des carottes. Il a mangé les carottes. Puis il est parti. 🦌\nBref, c'est encore moi : thé épicé, goûter sombrelinçois, biscuit au sésame, café triple crème (pour moi aussi, j'en ai besoin) et une galette des rois. Si tu as la fève, tu es roi ou reine de la maison des SPADS !\n— Le lutin des SPADS (seul, encore)",
-  20: "Bonsoir {nom} !\nTempête de neige sur Ishgard, 19 courriers, et un chocolat chaud qui me faisait de l'œil… J'en ai bu la moitié, pardon. ☕\nLe reste est intact : goûter ishgardais, tarte aux lainuchairelles, marrons glacés, croissant amandé et le chocolat chaud (à moitié plein, voyons le bon côté).\nPlus qu'une tournée. Je tiens bon.\n— Le lutin des SPADS (gelé)",
-  25: "JOYEUX NOËL {nom} ! 🎄\nDernière tournée !!! Crème brûlée, goûter de gourmand, articles mignons, gâteau de fête… et ta part du jackpot, parce qu'aujourd'hui tout le monde gagne. 💰\nMerci pour ce mois de folie à la maison des SPADS. Moi, je m'écroule sur le canapé. Réveillez-moi en janvier.\n— Le lutin des SPADS (en vacances, enfin)" };
-const LETTRE_GAGNANT = "FÉLICITATIONS {nom} !!! 🎉\nTu as gagné la case du {jour} décembre du calendrier des SPADS ! J'ai couru, glissé et râlé, mais ton lot est là : {lot}.\nDans le courrier : {contenu}.\nProfite bien, tu l'as mérité… et si tu as une minute, viens dire merci au lutin, il en a besoin. 😅\n— Le lutin des SPADS (fier de toi)";
+  5: "Coucou {nom} !\nJ'ai 19 courriers à faire, les rennes refusent de m'aider et j'ai perdu mon bonnet. Mais ta hotte est là !\nSi tu croises un bonnet rouge, c'est le mien.\n— Le lutin des SPADS",
+  10: "Re-coucou {nom} !\nJ'ai retrouvé mon bonnet… au milieu de la banquise. Plouf.\nTa hotte a survécu, elle. Garde-moi une bûche pour sécher mes chaussettes !\n— Le lutin des SPADS",
+  15: "Salut {nom} !\nUn renne devait m'aider contre des carottes. Il a mangé les carottes, puis il est parti.\nSi tu as la fève, tu es roi ou reine des SPADS !\n— Le lutin des SPADS",
+  20: "Bonsoir {nom} !\nTempête sur Ishgard, 19 courriers et un chocolat chaud qui me faisait de l'œil… J'en ai bu la moitié, pardon.\nPlus qu'une tournée !\n— Le lutin des SPADS",
+  25: "JOYEUX NOËL {nom} !\nDernière tournée, avec ta part du jackpot : aujourd'hui, tout le monde gagne !\nMerci pour ce mois de folie. Moi, je dors jusqu'en janvier.\n— Le lutin des SPADS" };
+const LETTRE_GAGNANT = "BRAVO {nom} !\nTu as gagné la case du {jour} décembre : {lot} !\nJ'ai couru, glissé et râlé, mais tout est là. Profite bien !\n— Le lutin des SPADS (fier de toi)";
+const longNom = () => (data.inscrits || []).map(i => i.nom || i).reduce((a, b) => b.length > a.length ? b : a, '');
 const gagTexte = () => (data.courrierTextes || {}).gagnant || LETTRE_GAGNANT;
 const crTexte = r => (data.courrierTextes || {})[r] || COURRIER_TEXTES[r];
 let crCur = 0;
@@ -2985,7 +2986,7 @@ function renderCourriers() {
     <ul class="cr-objs">${objs.map(o => `<li>${o.icone ? `<img src="${esc(o.icone)}" alt="" width="24" height="24">` : '🎁'} ${esc(o.nom)} <span class="muted">(jour ${o.d})</span></li>`).join('')}${extra}</ul>
     <label class="muted">Texte de la lettre ({nom} = prénom du destinataire)</label><textarea id="crTxt" rows="7">${esc(crTexte(r))}</textarea>
     <div class="row"><button class="btn small ghost" id="crReset">Texte par défaut</button> <span class="muted" id="crLen"></span></div></div>`;
-  const ta = $('#crTxt'), len = () => { $('#crLen').textContent = `${ta.value.replace('{nom}', 'Xxxxxxxxxx').length} caractères`; }; len(); ta.oninput = len;
+  const ta = $('#crTxt'), len = () => { $('#crLen').textContent = `${ta.value.replace(/\{nom\}/g, longNom()).length} / 200 caractères (avec le nom le plus long)`; $('#crLen').style.color = ta.value.replace(/\{nom\}/g, longNom()).length > 200 ? '#c62828' : ''; }; len(); ta.oninput = len;
   ta.onchange = () => mutate(d => { const v = ta.value.trim(); if (!v || v === COURRIER_TEXTES[r]) delete d.courrierTextes[r]; else d.courrierTextes[r] = v; });
   $('#crReset').onclick = () => mutate(d => { delete d.courrierTextes[r]; });
   const E = data.envois || {}, list = jpBenefRound(r), hide = $('#crHide').checked, done = list.filter(n => (E[`c${r}|${n}`] || {}).s === 'envoye').length;
@@ -3028,6 +3029,8 @@ function renderCourrier() {
   envBind(tb, renderCourrier);
   tb.querySelectorAll('[data-cg]').forEach(b => b.onclick = () => { const x = rows.find(r => r.key === b.dataset.cg); copyBtn(b, gagTexte().replace(/\{nom\}/g, x.nom).replace(/\{jour\}/g, x.d).replace(/\{lot\}/g, x.titre).replace(/\{contenu\}/g, x.quoi.join(', '))); });
   const gt = $('#gagTxt'); if (gt && document.activeElement !== gt) gt.value = gagTexte();
+  const gLen = () => { const n = Math.max(0, ...rows.filter(x => x.d < 25).map(x => gagTexte.call(null) && (gt.value || '').replace(/\{nom\}/g, x.nom).replace(/\{jour\}/g, x.d).replace(/\{lot\}/g, x.titre).replace(/\{contenu\}/g, x.quoi.join(', ')).length)); $('#gagLen').textContent = `${n} / 200 caractères (fiche la plus longue)`; $('#gagLen').style.color = n > 200 ? '#c62828' : ''; };
+  if (gt) { gLen(); gt.oninput = gLen; }
   if (gt) gt.onchange = () => mutate(d => { const v = gt.value.trim(); if (!v || v === LETTRE_GAGNANT) delete d.courrierTextes.gagnant; else d.courrierTextes.gagnant = v; });
   $('#gagReset').onclick = () => mutate(d => { delete d.courrierTextes.gagnant; });
   $('#envHide').onchange = renderCourrier;
