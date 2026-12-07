@@ -286,7 +286,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
 #admDraws tr.choix select{width:100%;min-width:0;font-size:.78em;padding:3px 2px;display:block;margin:2px 0}#admDraws tr.choix td{padding-left:3px;padding-right:3px}#admDraws tr.choix td:nth-child(2){width:24%}#admDraws tr.choix td:nth-child(3){width:30%}#admDraws tr.choix td:nth-child(6){width:24%}
 .jpnoms{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:.85em}
 #admDraws select.poss-tout{background:#7a1c1c;color:#fff;border-color:#e05252}#admDraws select.poss-partiel{background:#6b4a12;color:#fff;border-color:#e0a040}#admDraws select option{background:#1d2433;color:#fff}
-.env{border:1px solid rgba(0,0,0,.12);border-left:5px solid #e05252;border-radius:10px;padding:8px 10px;margin:8px 0;background:rgba(255,255,255,.5)}.env.env-pret{border-left-color:#e0a040}.env.env-envoye{border-left-color:#4caf50;opacity:.6}.env-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.env-d{font-weight:800;color:#8a1c1c;min-width:58px}.env-l{margin:4px 0 6px;font-size:.92em}.env-l ul{margin:2px 0 0 18px;padding:0}.env-f{display:flex;flex-wrap:wrap;gap:6px}.env-f input[type=text]{flex:1;min-width:140px}
+.env{border:1px solid rgba(0,0,0,.12);border-left:5px solid #e05252;border-radius:10px;padding:8px 10px;margin:8px 0;background:rgba(255,255,255,.5)}.env.env-pret{border-left-color:#e0a040}.env.env-envoye{border-left-color:#4caf50;opacity:.6}.env-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.env-d{font-weight:800;color:#8a1c1c;min-width:58px}.env-l{margin:4px 0 6px;font-size:.92em}.env-l ul{margin:2px 0 0 18px;padding:0}.env-f{display:flex;flex-wrap:wrap;gap:6px}.env-f input[type=text]{flex:1;min-width:140px}.cr-objs{list-style:none;margin:6px 0;padding:0}.cr-objs li{display:flex;align-items:center;gap:6px;margin:3px 0}#crTxt{width:100%;font:inherit}#crTabs .btn{margin:2px}
 </style>
 </head>
 <body>
@@ -428,8 +428,14 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
     <div class="row" style="margin-top:12px"><select id="testGame" aria-label="Jeu du test"><option value="">Jeu du jour</option><option value="gp">Grand Prix</option><option value="chaises">Chaises musicales</option><option value="peche">Pêche sur glace</option><option value="banquise">Banquise</option><option value="bucheron">Coupe de sapin</option><option value="solo">Tableau « tout seul »</option></select> <select id="testCirc" aria-label="Circuit du test"><option value="">Circuit du jour</option><option value="foret">Forêt enneigée</option><option value="atelier">Atelier du Père Noël</option><option value="montagne">Chalet de montagne</option><option value="village">Village de Noël</option><option value="lac">Lac gelé</option></select> <button class="btn small green" id="testLive">🏁 Tester le direct</button> <button class="btn small ghost" id="resetOpened">Refermer mes cases (vraie date)</button></div>
   </div>
   <div class="pane" id="pCourrier">
-    <h3>Suivi des envois <span class="muted" id="envProg"></span></h3>
-    <p class="muted">Un lot par jour déjà tiré, à envoyer par courrier en jeu. 📋 copie le nom complet du personnage pour l'adresse. Le 25, une ligne par inscrit pour sa part du jackpot.</p>
+    <h3>Courriers des petits cadeaux</h3>
+    <p class="muted">Les 5, 10, 15, 20 et 25 décembre, chaque inscrit reçoit un courrier avec les 5 cadeaux des derniers jours. Choisis le courrier, copie le texte et le nom du destinataire, puis coche l'envoi.</p>
+    <div class="row" id="crTabs"></div>
+    <div id="crHead"></div>
+    <div class="row"><label><input type="checkbox" id="crHide"> Masquer les courriers envoyés</label> <span class="muted" id="crProg"></span></div>
+    <div id="crList"></div>
+    <h3 style="margin-top:18px">Lots des gagnants <span class="muted" id="envProg"></span></h3>
+    <p class="muted">Un envoi par jour tiré (le lot peut contenir plus de 5 objets). Le 25, une ligne par inscrit pour sa part du jackpot.</p>
     <div class="row"><label><input type="checkbox" id="envHide"> Masquer les envois terminés</label></div>
     <div id="admEnvois"></div>
   </div>
@@ -542,7 +548,7 @@ function normalize(d) {
     return o;
   });
   d.cadeaux = Array.from({ length: 25 }, (_, i) => Object.assign({ nom: '', icone: '' }, (d.cadeaux || [])[i] || {}));
-  d.figes = d.figes || {}; d.inscrits = d.inscrits || []; d.portraits = d.portraits || {}; d.coups = d.coups || {}; d.phrases = d.phrases || {}; d.liens = d.liens || {}; d.membres = d.membres || []; d.choix = d.choix || {}; d.envois = d.envois || {};
+  d.figes = d.figes || {}; d.inscrits = d.inscrits || []; d.portraits = d.portraits || {}; d.coups = d.coups || {}; d.phrases = d.phrases || {}; d.liens = d.liens || {}; d.membres = d.membres || []; d.choix = d.choix || {}; d.envois = d.envois || {}; d.courrierTextes = d.courrierTextes || {};
   if (!d.jackpot || !Array.isArray(d.jackpot.items)) d.jackpot = { maj: '', items: JACKPOT_DEFAUT.map(x => ({ ...x })) };
   return d;
 }
@@ -2952,7 +2958,53 @@ $('#testGame').onchange = e => { testGame = e.target.value; };
 $('#testLive').onclick = () => { const d = Math.max(1, openDay()); $('#drawer').classList.remove('show'); testLive = { day: d, at: Date.now() + 6000 }; };
 $('#resetOpened').onclick = () => { opened = new Set(); lsSet(LS_OPENED, []); render(); toast('Cases refermées sur ce navigateur'); };
 
-// Suivi des envois de courrier : un lot par jour tiré, et le 25 une part de jackpot par inscrit
+// Courriers des petits cadeaux : 5 envois (5, 10, 15, 20, 25 déc.), chacun avec les 5 cadeaux des jours précédents, pour tous les inscrits
+const COURRIERS = [5, 10, 15, 20, 25];
+const COURRIER_TEXTES = {
+  5: "Bonjour {nom} ! 🎄\nVoici la première hotte du calendrier de l'Avent des S.P.A.D.S. : les petites douceurs des cinq premières cases, rien que pour toi. Garde-les au chaud près du feu… ou croque-les tout de suite, on ne dira rien !\nMerci de faire vivre la Maison des baguettes. Prochaine livraison le 10 décembre !\n— Le lutin postier des S.P.A.D.S.",
+  10: "Coucou {nom} ! ❄️\nLe lutin postier a bravé la neige pour t'apporter la deuxième fournée du calendrier : cinq nouveaux petits cadeaux, un pour chaque case ouverte depuis le 6.\nInstalle-toi avec une boisson chaude, et à bientôt au coin du sapin !\nProchaine tournée le 15 décembre.\n— Le lutin postier des S.P.A.D.S.",
+  15: "Salut {nom} ! 🎁\nDéjà la moitié du calendrier ! Pour fêter ça, voici la troisième hotte : cinq gourmandises et surprises des jours 11 à 15.\nMerci d'être là chaque soir pour les tirages, l'ambiance ne serait pas la même sans toi.\nRendez-vous le 20 pour la suite !\n— Le lutin postier des S.P.A.D.S.",
+  20: "Bonsoir {nom} ! 🦌\nLes rennes sont à l'entraînement, Noël approche à grands pas… et la quatrième hotte arrive chez toi : les cinq petits cadeaux des jours 16 à 20.\nPlus que quelques cases avant le grand jour, garde de la place sous le sapin !\nDernière livraison le 25 décembre.\n— Le lutin postier des S.P.A.D.S.",
+  25: "Joyeux Noël {nom} ! 🎄✨\nVoici la dernière hotte du calendrier : les petits cadeaux des derniers jours… et ta part du jackpot de Noël, parce qu'aujourd'hui tout le monde gagne !\nMerci pour ce mois de décembre partagé, les courses, les rires et les tirages de minuit.\nDe très belles fêtes à toi, de la part de toute la Maison des baguettes !\n— Le lutin postier des S.P.A.D.S." };
+const crTexte = r => (data.courrierTextes || {})[r] || COURRIER_TEXTES[r];
+let crCur = 0;
+function renderCourriers() {
+  const box = $('#crList'); if (!box) return;
+  const today = parisToday(), Y = data.annee;
+  if (!crCur) crCur = COURRIERS.find(r => `${Y}-12-${pad(r)}` >= today) || 25;
+  $('#crTabs').innerHTML = COURRIERS.map(r => { const n = jpBenefRound(r).length, ok = jpBenefRound(r).filter(x => ((data.envois || {})[`c${r}|${x}`] || {}).s === 'envoye').length;
+    return `<button class="btn small ${r === crCur ? '' : 'ghost'}" data-cr="${r}">${r} déc. <span class="muted">${ok}/${n}</span></button>`; }).join(' ');
+  $('#crTabs').querySelectorAll('[data-cr]').forEach(b => b.onclick = () => { crCur = +b.dataset.cr; renderCourriers(); });
+  const r = crCur, days = [r - 4, r - 3, r - 2, r - 1, r], objs = days.map(d => ({ d, ...(data.cadeaux[d - 1] || {}) })).filter(o => o.nom);
+  const extra = r === 25 ? (() => { const ben = jpBeneficiaires(data), part = ben.length ? Math.floor(jpTotal(data) / ben.length) : 0; return `<li>💰 <b>${fmt(part)} gils</b> (part du jackpot)</li>`; })() : '';
+  $('#crHead').innerHTML = `<div class="env"><div class="env-h"><span class="env-d">${r} déc.</span> <b>Contenu du courrier</b> <span class="muted">(jours ${days[0]} à ${days[4]})</span></div>
+    <ul class="cr-objs">${objs.map(o => `<li>${o.icone ? `<img src="${esc(o.icone)}" alt="" width="24" height="24">` : '🎁'} ${esc(o.nom)} <span class="muted">(jour ${o.d})</span></li>`).join('')}${extra}</ul>
+    <label class="muted">Texte de la lettre ({nom} = prénom du destinataire)</label><textarea id="crTxt" rows="7">${esc(crTexte(r))}</textarea>
+    <div class="row"><button class="btn small ghost" id="crReset">Texte par défaut</button> <span class="muted" id="crLen"></span></div></div>`;
+  const ta = $('#crTxt'), len = () => { $('#crLen').textContent = `${ta.value.replace('{nom}', 'Xxxxxxxxxx').length} caractères`; }; len(); ta.oninput = len;
+  ta.onchange = () => mutate(d => { const v = ta.value.trim(); if (!v || v === COURRIER_TEXTES[r]) delete d.courrierTextes[r]; else d.courrierTextes[r] = v; });
+  $('#crReset').onclick = () => mutate(d => { delete d.courrierTextes[r]; });
+  const E = data.envois || {}, list = jpBenefRound(r), hide = $('#crHide').checked, done = list.filter(n => (E[`c${r}|${n}`] || {}).s === 'envoye').length;
+  $('#crProg').textContent = `${done} / ${list.length} envoyés`;
+  box.innerHTML = list.filter(n => !hide || (E[`c${r}|${n}`] || {}).s !== 'envoye').map(n => { const key = `c${r}|${n}`, e = E[key] || {}, m = membreDe(n), full = m ? m[0] : n;
+    return `<div class="env env-${e.s || 'todo'}"><div class="env-h"><b>${esc(n)}</b> <span class="muted">${esc(full)}</span> <button class="btn small ghost" data-cp="${esc(full)}" title="Copier le nom complet">📋 nom</button> <button class="btn small ghost" data-ct="${esc(n)}" title="Copier la lettre">📋 lettre</button></div>
+      <div class="env-f"><select data-es="${esc(key)}" aria-label="Statut">${ENV_ST.map(([v, t]) => `<option value="${v}" ${(e.s || '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      <input type="date" data-ed="${esc(key)}" value="${esc(e.date || '')}" aria-label="Envoyé le"><input type="text" data-en="${esc(key)}" value="${esc(e.note || '')}" placeholder="Note…"></div></div>`; }).join('')
+    || `<p class="muted">${list.length ? 'Tous les courriers sont envoyés 🎉' : 'Personne d\'inscrit pour ce courrier.'}</p>`;
+  envBind(box, renderCourriers);
+  box.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => copyBtn(b, crTexte(r).replace(/\{nom\}/g, b.dataset.ct)));
+  $('#crHide').onchange = renderCourriers;
+}
+const jpBenefRound = r => [...new Set(data.inscrits.filter(p => p.date <= `${data.annee}-12-${pad(r)}`).map(p => p.nom))].sort((a, b) => a.localeCompare(b, 'fr'));
+function copyBtn(b, txt) { const t0 = b.textContent; navigator.clipboard && navigator.clipboard.writeText(txt).then(() => { b.textContent = '✔ copié'; setTimeout(() => b.textContent = t0, 1200); }); }
+function envBind(root, rerender) {
+  const set = (key, f) => mutate(d => { const e = d.envois[key] = d.envois[key] || {}; f(e); Object.keys(e).forEach(k => { if (e[k] === '' || e[k] == null) delete e[k]; }); if (!Object.keys(e).length) delete d.envois[key]; });
+  root.querySelectorAll('[data-es]').forEach(el => el.onchange = () => set(el.dataset.es, e => { e.s = el.value; if (el.value === 'envoye' && !e.date) e.date = parisToday(); }));
+  root.querySelectorAll('[data-ed]').forEach(el => el.onchange = () => set(el.dataset.ed, e => { e.date = el.value; }));
+  root.querySelectorAll('[data-en]').forEach(el => el.onchange = () => set(el.dataset.en, e => { e.note = el.value.trim(); }));
+  root.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => copyBtn(b, b.dataset.cp));
+}
+// Suivi des lots des gagnants : un envoi par jour tiré, et le 25 une part de jackpot par inscrit
 const ENV_ST = [['', '📦 À préparer'], ['pret', '✉️ Prêt'], ['envoye', '✅ Envoyé']];
 function renderCourrier() {
   const tb = $('#admEnvois'); if (!tb) return;
@@ -2969,11 +3021,7 @@ function renderCourrier() {
       <input type="date" data-ed="${esc(x.key)}" value="${esc(e.date || '')}" aria-label="Envoyé le">
       <input type="text" data-en="${esc(x.key)}" value="${esc(e.note || '')}" placeholder="Note (facteur, remarque…)"></div></div>`; }).join('')
     || `<p class="muted">${rows.length ? 'Tout est envoyé 🎉' : 'Aucun lot tiré pour l\'instant.'}</p>`;
-  const set = (key, f) => mutate(d => { const e = d.envois[key] = d.envois[key] || {}; f(e); Object.keys(e).forEach(k => { if (e[k] === '' || e[k] == null) delete e[k]; }); if (!Object.keys(e).length) delete d.envois[key]; });
-  tb.querySelectorAll('[data-es]').forEach(el => el.onchange = () => set(el.dataset.es, e => { e.s = el.value; if (el.value === 'envoye' && !e.date) e.date = parisToday(); }));
-  tb.querySelectorAll('[data-ed]').forEach(el => el.onchange = () => set(el.dataset.ed, e => { e.date = el.value; }));
-  tb.querySelectorAll('[data-en]').forEach(el => el.onchange = () => set(el.dataset.en, e => { e.note = el.value.trim(); }));
-  tb.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(b.dataset.cp).then(() => { b.textContent = '✔'; setTimeout(() => b.textContent = '📋', 1200); }); });
+  envBind(tb, renderCourrier);
   $('#envHide').onchange = renderCourrier;
 }
 function renderAdmin() {
@@ -2987,7 +3035,7 @@ function renderAdmin() {
   $('#admList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => mutate(d => { d.inscrits = d.inscrits.filter(p => p.nom !== b.dataset.del); }));
   $('#admList').querySelectorAll('.dEdit').forEach(inp => inp.onchange = () => { if (inp.value) mutate(d => { const p = d.inscrits.find(p => p.nom === inp.dataset.n); if (p) p.date = inp.value; }); });
 
-  renderJackpotAdmin(); renderPhrasesAdmin(); renderCourrier();
+  renderJackpotAdmin(); renderPhrasesAdmin(); renderCourriers(); renderCourrier();
   const all = computeDraws(data, 25), real = realOpenDay();
   $('#admDraws').innerHTML = Array.from({ length: 25 }, (_, i) => {
     const d = i + 1, r = all[d], past = d <= real, st = past ? '' : ' style="opacity:.6"';
