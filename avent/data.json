@@ -744,6 +744,10 @@
     {
       "nom": "Oversu",
       "date": "2026-12-05"
+    },
+    {
+      "nom": "Horus",
+      "date": "2026-12-06"
     }
   ],
   "figes": {
@@ -775,6 +779,11 @@
     "6": {
       "gagnant": "Felonia",
       "lot": 16,
+      "tour": 1
+    },
+    "7": {
+      "gagnant": "Kami",
+      "lot": 8,
       "tour": 1
     }
   },
