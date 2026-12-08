@@ -1383,7 +1383,8 @@
     },
     "10": {
       "gagnant": "Adeliah",
-      "lot": 13
+      "lot": 13,
+      "jeu": "bucheron"
     },
     "11": {
       "gagnant": "Oversu",
