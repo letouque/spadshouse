@@ -785,6 +785,11 @@
       "gagnant": "Kami",
       "lot": 8,
       "tour": 1
+    },
+    "8": {
+      "gagnant": "Meme",
+      "lot": 6,
+      "tour": 1
     }
   },
   "jackpot": {
@@ -1665,6 +1670,10 @@
     "c5|Myaou": {
       "s": "envoye",
       "date": "2026-12-07"
+    },
+    "c5|Eggelos": {
+      "s": "envoye",
+      "date": "2026-12-08"
     }
   },
   "courrierTextes": {
