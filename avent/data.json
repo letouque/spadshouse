@@ -1378,7 +1378,8 @@
     },
     "9": {
       "gagnant": "Evilnaga",
-      "lot": 2
+      "lot": 2,
+      "jeu": "bucheron"
     },
     "10": {
       "gagnant": "Adeliah",
