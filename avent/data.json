@@ -1399,7 +1399,8 @@
     "11": {
       "gagnant": "Oversu",
       "lot": 2,
-      "jeu": "gp"
+      "jeu": "gp",
+      "circuit": "atelier"
     },
     "12": {
       "gagnant": "Cugell",
