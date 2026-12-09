@@ -790,6 +790,16 @@
       "gagnant": "Meme",
       "lot": 6,
       "tour": 1
+    },
+    "9": {
+      "gagnant": "Evilnaga",
+      "lot": 23,
+      "tour": 1
+    },
+    "10": {
+      "gagnant": "Adeliah",
+      "lot": 13,
+      "tour": 1
     }
   },
   "jackpot": {
@@ -1388,7 +1398,8 @@
     },
     "11": {
       "gagnant": "Oversu",
-      "lot": 2
+      "lot": 2,
+      "jeu": "gp"
     },
     "12": {
       "gagnant": "Cugell",
