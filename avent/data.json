@@ -800,6 +800,16 @@
       "gagnant": "Adeliah",
       "lot": 13,
       "tour": 1
+    },
+    "11": {
+      "gagnant": "Oversu",
+      "lot": 2,
+      "tour": 1
+    },
+    "12": {
+      "gagnant": "Cugell",
+      "lot": 14,
+      "tour": 1
     }
   },
   "jackpot": {
@@ -1411,7 +1421,7 @@
       "lot": 12
     },
     "14": {
-      "gagnant": "Myaou",
+      "gagnant": "Khal",
       "lot": 20
     },
     "15": {
