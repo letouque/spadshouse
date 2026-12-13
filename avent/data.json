@@ -810,17 +810,22 @@
       "gagnant": "Cugell",
       "lot": 14,
       "tour": 1
+    },
+    "13": {
+      "gagnant": "Myaou",
+      "lot": 20,
+      "tour": 1
     }
   },
   "jackpot": {
-    "maj": "2026-12-10T19:15:30.117Z",
+    "maj": "2026-12-13T11:03:11.833Z",
     "items": [
       {
         "nom": "Anneau de récupération",
         "type": "anneau",
         "luxe": false,
         "prix": 8000,
-        "qte": 142
+        "qte": 161
       },
       {
         "nom": "Bracelet de récupération",
