@@ -1460,7 +1460,8 @@
     },
     "18": {
       "gagnant": "Yuinata",
-      "lot": 1
+      "lot": 1,
+      "jeu": "bucheron"
     },
     "19": {
       "gagnant": "Lana",
