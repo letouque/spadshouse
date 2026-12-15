@@ -815,6 +815,21 @@
       "gagnant": "Myaou",
       "lot": 20,
       "tour": 1
+    },
+    "14": {
+      "gagnant": "Khal",
+      "lot": 12,
+      "tour": 1
+    },
+    "15": {
+      "gagnant": "Mayhem",
+      "lot": 4,
+      "tour": 1
+    },
+    "16": {
+      "gagnant": "Horus",
+      "lot": 17,
+      "tour": 1
     }
   },
   "jackpot": {
@@ -1439,7 +1454,8 @@
     },
     "17": {
       "gagnant": "Senji",
-      "lot": 9
+      "lot": 9,
+      "jeu": "gp"
     },
     "18": {
       "gagnant": "Yuinata",
