@@ -1455,7 +1455,8 @@
     "17": {
       "gagnant": "Senji",
       "lot": 9,
-      "jeu": "gp"
+      "jeu": "gp",
+      "circuit": "montagne"
     },
     "18": {
       "gagnant": "Yuinata",
