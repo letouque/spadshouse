@@ -748,6 +748,10 @@
     {
       "nom": "Horus",
       "date": "2026-12-06"
+    },
+    {
+      "nom": "Fauchor",
+      "date": "2026-12-17"
     }
   ],
   "figes": {
@@ -829,6 +833,11 @@
     "16": {
       "gagnant": "Horus",
       "lot": 17,
+      "tour": 1
+    },
+    "17": {
+      "gagnant": "Senji",
+      "lot": 9,
       "tour": 1
     }
   },
