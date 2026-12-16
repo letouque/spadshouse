@@ -1473,28 +1473,28 @@
       "jeu": "bucheron"
     },
     "19": {
+      "gagnant": "Fauchor",
+      "lot": 21
+    },
+    "20": {
       "gagnant": "Lana",
       "lot": 11
     },
-    "20": {
-      "gagnant": "Felonia",
-      "lot": 7
-    },
     "21": {
       "gagnant": "Meme",
-      "lot": 5
+      "lot": 10
     },
     "22": {
       "gagnant": "Khal",
-      "lot": 21
+      "lot": 7
     },
     "23": {
       "gagnant": "Horus",
-      "lot": 10
+      "lot": 18
     },
     "24": {
       "gagnant": "T'irou",
-      "lot": 18
+      "lot": 5
     },
     "25": {
       "lot": 24
