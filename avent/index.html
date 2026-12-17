@@ -2398,8 +2398,13 @@ function drawGift(c, x, y, w, h, col, stage, k, now) {
 }
 /* ===== Tableau solo : le Lutin du Trésor ===== */
 // Tirage solo : la vieille carte en peau de glaucus mène au sanctuaire-jardin, la roue des disques décide.
-const SOLO = { MAP: 3, WALK: 4.2, SPIN: 4.4, STOP: 8.6, STEP: 1.6, LUTIN: 13, GIFT: 14.8, END: 18.5 };
-SOLO.BLANC = SOLO.STOP + 2 * SOLO.STEP;
+const SOLO = { MAP: 3, WALK: 4.2, WAVE: 4.6, WD: 3.2, CHEST: 14.4, OPEN: 15.4, ACT: 18, SPIN: 18.8, STOP: 25, BLANC: 26.4, LUTIN: 28.4, GIFT: 30.2, END: 34 };
+// Trois vagues d'ennemis : type, nombre, et l'angle d'arrivée de chacun autour du joueur
+const SOLO_VAGUES = [
+  { type: 'gelee', nom: 'des gelées du sanctuaire', ang: [3.3, 6.1] },
+  { type: 'champi', nom: 'des champignons grincheux', ang: [3.0, 5.9, 4.5] },
+  { type: 'neige', nom: 'des bonshommes de neige teigneux', ang: [3.4, 6.0, 2.6] }];
+const soloMort = (v, j) => SOLO.WAVE + v * SOLO.WD + 1.05 + j * .5;   // instant où l'ennemi j de la vague v tombe
 function planSolo(d, nom) {
   const info = { [nom]: { nom, color: playerColor(0) } }, rng = mkRng(d, 'solo');
   const base = ['rose', 'bleu', 'or', 'rose', 'creme', 'vert', 'rose', 'bleu', 'creme', 'vert', 'rouge'];
@@ -2407,24 +2412,35 @@ function planSolo(d, nom) {
   const S = SOLO, ticker = [
     { t: .3, txt: `🗺️ ${nom} déplie une vieille carte en peau de glaucus…` },
     { t: 1.9, txt: '✨ Un chemin lumineux s\'y dessine… il mène à un sanctuaire oublié !' },
-    { t: 3.1, txt: `🌿 ${nom} entre dans le jardin secret… mais il n'y a personne d'autre ici ?` },
-    { t: S.SPIN, txt: '🎲 Seul en lice aujourd\'hui : la roue des trésors va décider !' },
-    { t: S.STOP, txt: '😮 La roue s\'arrête… mais pas sur la bonne case !' },
-    { t: S.STOP + S.STEP, txt: '➡️ Oh ! Elle avance encore d\'une case…' },
-    { t: S.BLANC, txt: '⬜ CASE BLANCHE ! Ni piège, ni adversaire : le trésor t\'attend !' },
-    { t: S.LUTIN, txt: '🏮 Quelqu\'un sort de la lumière…' },
+    { t: 3.1, txt: `🌿 ${nom} entre dans le sanctuaire… quelque chose bouge dans les buissons !` },
+    ...SOLO_VAGUES.map((v, i) => ({ t: S.WAVE + i * S.WD, txt: `⚔️ Vague ${i + 1}/3 : ${v.nom} surgissent !` })),
+    { t: S.CHEST, txt: '📦 Salle nettoyée ! Un coffre apparaît…' },
+    { t: S.OPEN + .3, txt: `🧻 ${nom} obtient : Mouchoir en tissu. Encore un. Évidemment.` },
+    { t: S.ACT, txt: `✨ ${nom} active le tirage : la roue des trésors s'illumine !` },
+    { t: S.SPIN + .4, txt: '🎲 La roue tourne… et ralentit…' },
+    { t: S.STOP, txt: '😮 Elle s\'arrête… sur la mauvaise case ?!' },
+    { t: S.BLANC, txt: '⬜ … ET ELLE REPART ! CASE BLANCHE : le trésor t\'attend !' },
+    { t: S.LUTIN, txt: '🐸 Quelqu\'un sort de la lumière… en costume ?!' },
     { t: S.GIFT + .4, txt: `🎁 ${nom} reçoit son cadeau ! Joyeux Noël !` }];
   const P = {
     d, title: 'Carte au trésor', panelTitle: 'Joueur', bg: '#163a2c', players: [nom], info, tiles, W, ticker, bubbles: [], winner: nom, solo: true, noReplay: true, noPodium: true,
     slowA: S.END, slowB: S.END, Tend: S.END, replayA: 0, replayB: 1, replayText: '',
     focus: () => ({ x: 800, y: 560 }),
-    status: t => t >= S.BLANC ? { txt: '⬜ CASE BLANCHE', hot: true } : t >= S.SPIN ? { txt: '🎲 LA ROUE TOURNE' } : { txt: '🗺️ CARTE AU TRÉSOR' },
+    status: t => t >= S.BLANC ? { txt: '⬜ CASE BLANCHE', hot: true } : t >= S.SPIN ? { txt: '🎲 LA ROUE TOURNE' } : t >= S.CHEST ? { txt: '📦 LE COFFRE' } : t >= S.WAVE ? { txt: `⚔️ VAGUE ${Math.min(3, 1 + Math.floor((t - S.WAVE) / S.WD))}/3`, hot: true } : { txt: '🗺️ CARTE AU TRÉSOR' },
     anchor: () => null,
     panel: t => [{ nom, color: info[nom].color, win: t >= S.GIFT + .4, sub: t >= S.GIFT + .4 ? 'cadeau reçu !' : 'seul en lice' }],
     draw: (c, t, R, now) => drawSolo(c, P, t, R, now),
     sound: (t, R, replay, now) => {
-      const idx = soloIdx(P, t); if (t >= S.SPIN && R.si !== idx) { R.si = idx; tone(t < S.STOP ? 900 : 700, 0, t < S.STOP ? .05 : .12, 'square', .06); }
+      const idx = soloIdx(P, t); if (t >= S.SPIN && R.si !== idx) { R.si = idx; tone(t < S.STOP ? 900 : 1100, 0, t < S.STOP ? .05 : .12, 'square', .06); }
       if (!R.s0 && t >= S.STOP) { R.s0 = 1; boing(); }
+      R.sh = R.sh || {};
+      SOLO_VAGUES.forEach((v, i) => { const w0 = S.WAVE + i * S.WD; if (t >= w0 && !R.sh['v' + i]) { R.sh['v' + i] = 1; tone(220, 0, .18, 'sawtooth', .05); tone(330, .12, .18, 'sawtooth', .05); }
+        v.ang.forEach((_, j) => { const k = `${i}|${j}`, td = soloMort(i, j); if (t >= td - .12 && !R.sh['h' + k]) { R.sh['h' + k] = 1; tone(140, 0, .08, 'square', .09); tone(90, .03, .12, 'triangle', .08); }
+          if (t >= td && !R.sh['p' + k]) { R.sh['p' + k] = 1; tone(600, 0, .12, 'triangle', .05); tone(900, .06, .1, 'triangle', .04); } }); });
+      if (!R.sh.c0 && t >= S.CHEST) { R.sh.c0 = 1; tone(520, 0, .2, 'triangle', .06); }
+      if (!R.sh.c1 && t >= S.OPEN) { R.sh.c1 = 1; [660, 880, 1320].forEach((f, i) => tone(f, i * .08, .2, 'triangle', .08)); }
+      if (!R.sh.c2 && t >= S.OPEN + .5) { R.sh.c2 = 1; tone(392, 0, .25, 'triangle', .07); tone(330, .25, .4, 'triangle', .07); }
+      if (!R.sh.a && t >= S.ACT) { R.sh.a = 1; [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .07, .35, 'sine', .07)); }
       if (!R.s1 && t >= S.BLANC) { R.s1 = 1; [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .1, .3, 'triangle', .1)); }
       if (!R.s3 && t >= S.GIFT + .4) { R.s3 = 1; jingle(); crowd(); confettiBurst(R, 800, 800, 240); }
       if (t >= S.GIFT + .4 && t < S.END - 1 && now - (R.lastFw || 0) > 450) { R.lastFw = now; burst(R, 200 + Math.random() * 1200, 160 + Math.random() * 200); }
@@ -2432,14 +2448,94 @@ function planSolo(d, nom) {
   };
   return P;
 }
-// Case allumée : la roue tourne 2 fois, s'arrête 2 cases avant la blanche, puis avance d'une case toutes les 4 s.
+// Case allumée : la roue tourne, ralentit et fait mine de s'arrêter une case avant la blanche… puis repart d'une case.
 function soloIdx(P, t) {
   const n = P.tiles.length, S = SOLO;
   if (t < S.SPIN) return -1;
   if (t >= S.BLANC) return P.W;
-  if (t >= S.STOP) return (P.W - 2 + Math.floor((t - S.STOP) / S.STEP) + n) % n;
-  const tot = n * 2 + ((P.W - 2 + n) % n), u = (t - S.SPIN) / (S.STOP - S.SPIN), e = 1 - Math.pow(1 - u, 3);
+  const tot = n * 2 + ((P.W - 1 + n) % n);
+  if (t >= S.STOP) return tot % n;
+  const u = (t - S.SPIN) / (S.STOP - S.SPIN), e = 1 - Math.pow(1 - u, 3.2);
   return Math.min(tot, Math.floor(e * tot + .0001)) % n;
+}
+// Ennemis originaux du sanctuaire (dessinés à la main)
+function drawFoe(c, type, x, y, s, now, flash, dirX) {
+  c.save(); c.translate(x, y); c.scale(s * (dirX < 0 ? -1 : 1), s);
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(0, 2, 34, 9, 0, 0, 6.283); c.fill();
+  const wob = Math.sin(now / 160 + x) * .06;
+  const eyes = (ex, ey, r) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(ex - 9, ey, r, 0, 6.283); c.arc(ex + 9, ey, r, 0, 6.283); c.fill(); c.fillStyle = '#1b1b22'; c.beginPath(); c.arc(ex - 7, ey + 1, r * .5, 0, 6.283); c.arc(ex + 11, ey + 1, r * .5, 0, 6.283); c.fill();
+    c.strokeStyle = '#1b1b22'; c.lineWidth = 3; c.beginPath(); c.moveTo(ex - 16, ey - r - 4); c.lineTo(ex - 3, ey - r + 1); c.moveTo(ex + 16, ey - r - 4); c.lineTo(ex + 3, ey - r + 1); c.stroke(); };
+  if (type === 'gelee') {
+    c.save(); c.scale(1 + wob, 1 - wob); const g = c.createRadialGradient(-10, -40, 4, 0, -24, 46); g.addColorStop(0, '#c9f3ff'); g.addColorStop(1, '#3d9fd6'); c.fillStyle = g; c.globalAlpha = .92;
+    c.beginPath(); c.moveTo(-36, 0); c.quadraticCurveTo(-40, -58, 0, -60); c.quadraticCurveTo(40, -58, 36, 0); c.closePath(); c.fill(); c.globalAlpha = 1; c.restore();
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(-14, -42, 7, 4, -.5, 0, 6.283); c.fill(); eyes(2, -26, 7);
+  } else if (type === 'champi') {
+    c.fillStyle = '#f1e3c6'; c.beginPath(); c.roundRect(-16, -38, 32, 38, 8); c.fill(); c.fillStyle = '#6b4226'; c.beginPath(); c.ellipse(-12, 0, 9, 5, 0, 0, 6.283); c.ellipse(12, 0, 9, 5, 0, 0, 6.283); c.fill();
+    c.save(); c.translate(0, -36); c.rotate(wob); c.fillStyle = '#c8242f'; c.beginPath(); c.ellipse(0, 0, 40, 26, 0, Math.PI, 0); c.fill(); c.fillStyle = '#fff'; [[-20, -10, 6], [4, -18, 7], [22, -6, 5], [-4, -4, 4]].forEach(([a, b, r]) => { c.beginPath(); c.arc(a, b, r, 0, 6.283); c.fill(); }); c.restore();
+    eyes(0, -24, 6);
+  } else {
+    c.fillStyle = '#f4f8fb'; c.strokeStyle = '#b9c8d6'; c.lineWidth = 2; c.beginPath(); c.arc(0, -22, 24, 0, 6.283); c.fill(); c.stroke(); c.beginPath(); c.arc(0, -58, 17, 0, 6.283); c.fill(); c.stroke();
+    c.strokeStyle = '#5a3a22'; c.lineWidth = 4; c.beginPath(); c.moveTo(-20, -30); c.lineTo(-42, -46 + wob * 60); c.moveTo(20, -30); c.lineTo(42, -46 - wob * 60); c.stroke();
+    c.fillStyle = '#1b1b22'; c.beginPath(); c.arc(-6, -62, 3, 0, 6.283); c.arc(7, -62, 3, 0, 6.283); c.fill(); c.strokeStyle = '#1b1b22'; c.lineWidth = 3; c.beginPath(); c.moveTo(-12, -70); c.lineTo(-2, -66); c.moveTo(12, -70); c.lineTo(2, -66); c.stroke();
+    c.fillStyle = '#ef7d22'; c.beginPath(); c.moveTo(0, -57); c.lineTo(20, -54); c.lineTo(0, -52); c.fill();
+    c.fillStyle = '#2a2a33'; c.fillRect(-14, -80, 28, 6); c.fillRect(-9, -94, 18, 15);
+  }
+  if (flash > 0) { c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(255,255,255,${.8 * flash})`; c.beginPath(); c.ellipse(0, -36, 44, 46, 0, 0, 6.283); c.fill(); }
+  c.restore();
+}
+function drawPoof(c, x, y, q) {
+  c.save(); c.globalAlpha = 1 - q;
+  for (let k = 0; k < 7; k++) { const a = k * .9, r = 18 + q * 50; c.fillStyle = k % 2 ? '#e8e2d6' : '#c9c2b4'; c.beginPath(); c.arc(x + Math.cos(a) * r, y - 30 + Math.sin(a) * r * .7, 16 + q * 10, 0, 6.283); c.fill(); }
+  c.restore();
+}
+function drawCoffre(c, x, y, open, now) {
+  c.save(); c.translate(x, y);
+  c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(0, 4, 70, 14, 0, 0, 6.283); c.fill();
+  if (open > 0) { const gg = c.createRadialGradient(0, -60, 4, 0, -60, 120); gg.addColorStop(0, `rgba(255,236,150,${.8 * open})`); gg.addColorStop(1, 'rgba(255,236,150,0)'); c.fillStyle = gg; c.beginPath(); c.arc(0, -60, 120, 0, 6.283); c.fill(); }
+  c.fillStyle = '#7a4a22'; c.fillRect(-60, -56, 120, 56); c.fillStyle = '#c99a3a'; c.fillRect(-60, -56, 120, 7); c.fillRect(-60, -7, 120, 7); c.fillRect(-46, -56, 8, 56); c.fillRect(38, -56, 8, 56);
+  c.save(); c.translate(0, -56); c.scale(1, 1 - 1.6 * open);
+  c.fillStyle = '#8b5a2b'; c.beginPath(); c.moveTo(-60, 0); c.lineTo(-60, -22); c.quadraticCurveTo(0, -48, 60, -22); c.lineTo(60, 0); c.closePath(); c.fill(); c.fillStyle = '#c99a3a'; c.fillRect(-46, -36, 8, 36); c.fillRect(38, -36, 8, 36); c.restore();
+  if (open < .2) { c.fillStyle = '#f3cf7a'; c.beginPath(); c.roundRect(-9, -62, 18, 20, 4); c.fill(); }
+  c.restore();
+}
+function drawMouchoir(c, x, y, s) {  // carré de tissu plié, bord en dentelle
+  c.save(); c.translate(x, y); c.scale(s, s); c.rotate(-.18);
+  c.fillStyle = '#f7f1e3'; c.strokeStyle = '#c9b48a'; c.lineWidth = 2; c.beginPath(); c.moveTo(-30, -26); c.lineTo(28, -30); c.lineTo(32, 26); c.lineTo(-26, 30); c.closePath(); c.fill(); c.stroke();
+  c.setLineDash([3, 4]); c.beginPath(); c.moveTo(-24, -20); c.lineTo(22, -24); c.lineTo(26, 20); c.lineTo(-20, 24); c.closePath(); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = 'rgba(150,130,100,.5)'; c.beginPath(); c.moveTo(-28, 0); c.quadraticCurveTo(0, 6, 30, -2); c.moveTo(0, -28); c.quadraticCurveTo(4, 0, 2, 28); c.stroke();
+  c.fillStyle = '#d88aa8'; c.beginPath(); c.arc(18, 16, 4, 0, 6.283); c.fill();
+  c.restore();
+}
+// Grenouille élégante (création originale) : debout, queue-de-pie, nœud papillon, haut-de-forme, monocle
+function drawGrenouille(c, x, y, s, now) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  const b = Math.sin(now / 250) * 3; c.translate(0, b);
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(0, 66, 42, 10, 0, 0, 6.283); c.fill();
+  // pattes palmées
+  c.fillStyle = '#4f9a3a'; c.beginPath(); c.ellipse(-16, 64, 15, 6, -.1, 0, 6.283); c.ellipse(16, 64, 15, 6, .1, 0, 6.283); c.fill();
+  c.strokeStyle = '#2b2b38'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(-11, 32); c.lineTo(-14, 60); c.moveTo(11, 32); c.lineTo(14, 60); c.stroke();
+  // queue-de-pie
+  c.fillStyle = '#23232e'; c.beginPath(); c.moveTo(-26, -4); c.lineTo(-30, 30); c.lineTo(-20, 52); c.lineTo(-8, 34); c.lineTo(8, 34); c.lineTo(20, 52); c.lineTo(30, 30); c.lineTo(26, -4); c.quadraticCurveTo(0, -14, -26, -4); c.fill();
+  c.fillStyle = '#f6f2ea'; c.beginPath(); c.moveTo(-10, -6); c.lineTo(0, 30); c.lineTo(10, -6); c.closePath(); c.fill();
+  c.fillStyle = '#8c1c2a'; c.beginPath(); c.moveTo(-8, 4); c.lineTo(0, 30); c.lineTo(8, 4); c.closePath(); c.fill();  // gilet
+  c.fillStyle = '#f3cf7a'; [10, 18].forEach(yy => { c.beginPath(); c.arc(0, yy, 2, 0, 6.283); c.fill(); });
+  c.strokeStyle = '#f3cf7a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(2, 14); c.quadraticCurveTo(10, 20, 6, 24); c.stroke();  // chaîne de montre
+  // bras : l'un sur le cœur, l'autre en révérence
+  c.strokeStyle = '#23232e'; c.lineWidth = 9; c.beginPath(); c.moveTo(-22, 0); c.quadraticCurveTo(-36, 14, -14, 14); c.moveTo(22, 0); c.lineTo(42, -12); c.stroke();
+  c.fillStyle = '#5fb046'; c.beginPath(); c.arc(-12, 14, 6, 0, 6.283); c.arc(46, -14, 6, 0, 6.283); c.fill();
+  // tête large de grenouille
+  c.fillStyle = '#5fb046'; c.beginPath(); c.ellipse(0, -22, 30, 20, 0, 0, 6.283); c.fill();
+  c.fillStyle = '#d9efb0'; c.beginPath(); c.ellipse(0, -14, 20, 9, 0, 0, Math.PI); c.fill();
+  [-15, 15].forEach(ex => { c.fillStyle = '#5fb046'; c.beginPath(); c.arc(ex, -38, 12, 0, 6.283); c.fill(); c.fillStyle = '#fff8e0'; c.beginPath(); c.arc(ex, -38, 8, 0, 6.283); c.fill(); c.fillStyle = '#1b1b22'; c.beginPath(); c.ellipse(ex + 1, -37, 3.5, 5, 0, 0, 6.283); c.fill(); });
+  c.strokeStyle = '#c99a3a'; c.lineWidth = 2; c.beginPath(); c.arc(15, -38, 10, 0, 6.283); c.stroke(); c.beginPath(); c.moveTo(24, -33); c.quadraticCurveTo(30, -20, 26, -6); c.stroke();  // monocle
+  c.strokeStyle = '#2f5a24'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-14, -16); c.quadraticCurveTo(0, -8, 14, -16); c.stroke();
+  c.fillStyle = 'rgba(232,90,110,.35)'; c.beginPath(); c.arc(-20, -18, 4, 0, 6.283); c.arc(20, -18, 4, 0, 6.283); c.fill();
+  // nœud papillon
+  c.fillStyle = '#c8242f'; c.beginPath(); c.moveTo(0, -4); c.lineTo(-12, -10); c.lineTo(-12, 2); c.closePath(); c.moveTo(0, -4); c.lineTo(12, -10); c.lineTo(12, 2); c.closePath(); c.fill(); c.beginPath(); c.arc(0, -4, 3, 0, 6.283); c.fill();
+  // haut-de-forme incliné
+  c.save(); c.translate(-6, -50); c.rotate(-.15); c.fillStyle = '#23232e'; c.fillRect(-18, -2, 36, 5); c.fillRect(-12, -30, 24, 29); c.fillStyle = '#8c1c2a'; c.fillRect(-12, -9, 24, 5);
+  c.fillStyle = '#e8322c'; c.beginPath(); c.arc(10, -8, 3, 0, 6.283); c.fill(); c.fillStyle = '#2f7a4c'; c.beginPath(); c.ellipse(14, -10, 4, 2, .5, 0, 6.283); c.fill(); c.restore();  // brin de houx
+  c.restore();
 }
 function drawLutin(c, x, y, s, now) {
   c.save(); c.translate(x, y); c.scale(s, s);
@@ -2565,9 +2661,22 @@ function drawSolo(c, P, t, R, now) {
     c.fillStyle = gg; c.beginPath(); c.arc(wp.x, wp.y, 190, 0, 6.283); c.fill(); }
   // mascotte qui sort de la case blanche, puis le cadeau vole vers le joueur
   const PX = 800, PY0 = 1110, PYc = SOLO_C.cy + 40;
-  if (t >= S.LUTIN) { const q = t - S.LUTIN, pop = Math.min(1, q / .6); drawLutin(c, wp.x, wp.y - 40 - 30 * Math.sin(pop * Math.PI / 2), .5 + .6 * pop + (q < .8 ? Math.sin(q * 20) * .05 : 0), now); }
+  if (t >= S.LUTIN) { const q = t - S.LUTIN, pop = Math.min(1, q / .6); drawGrenouille(c, wp.x, wp.y - 40 - 30 * Math.sin(pop * Math.PI / 2), .5 + .6 * pop + (q < .8 ? Math.sin(q * 20) * .05 : 0), now); }
   if (t >= S.GIFT && t < S.GIFT + 1) { const q = t - S.GIFT, x = wp.x + (PX + 50 - wp.x) * q, y = wp.y - 120 + (PYc - 60 - (wp.y - 120)) * q - Math.sin(q * Math.PI) * 200; drawGift(c, x, y, 60, 52, '#c8242f', 4, 1, now); }
   if (t >= S.GIFT + 1) drawGift(c, PX + 60, PYc - 20, 56, 48, '#c8242f', 4, 1, now);
+  // combats : trois vagues qui convergent vers le joueur
+  const foes = [];
+  SOLO_VAGUES.forEach((v, i) => { const w0 = S.WAVE + i * S.WD; if (t < w0 - .1 || t > w0 + S.WD) return;
+    v.ang.forEach((a, j) => { const td = soloMort(i, j), arr = Math.min(1, Math.max(0, (t - w0 - j * .12) / .8)), r = 340 - 170 * (1 - Math.pow(1 - arr, 2)),
+      x = PX + Math.cos(a) * r, y = PYc + Math.sin(a) * r * .55 - 10;
+      foes.push({ x, y, td, type: v.type, alive: t < td, q: t - td }); }); });
+  foes.filter(f => f.alive && f.y < PYc).forEach(f => drawFoe(c, f.type, f.x, f.y, 1.15, now, Math.max(0, 1 - (f.td - t) / .15) * (f.td - t < .15 ? 1 : 0), f.x < PX ? 1 : -1));
+  // coffre puis butin
+  const CXc = PX, CYc = PYc - 150;
+  if (t >= S.CHEST && t < S.SPIN) { const pop = Math.min(1, (t - S.CHEST) / .4), fade = t > S.ACT ? 1 - Math.min(1, (t - S.ACT) / .6) : 1; c.save(); c.globalAlpha = fade; if (pop < 1) drawPoof(c, CXc, CYc, pop); drawCoffre(c, CXc, CYc, Math.min(1, Math.max(0, (t - S.OPEN) / .35)), now); c.restore(); }
+  if (t >= S.OPEN + .2 && t < S.ACT) { const q = t - S.OPEN - .2, up = Math.min(1, q / .5); drawMouchoir(c, CXc, CYc - 70 - 60 * up, .8 + .6 * up); }
+  // activation : onde de lumière du centre vers la roue
+  if (t >= S.ACT && t < S.SPIN + .6) { const q = (t - S.ACT) / (S.SPIN + .6 - S.ACT); c.save(); c.strokeStyle = `rgba(255,248,200,${1 - q})`; c.lineWidth = 18 * (1 - q) + 2; c.beginPath(); c.arc(SOLO_C.cx, SOLO_C.cy, 40 + q * (SOLO_C.R + 40), 0, 6.283); c.stroke(); c.restore(); }
   // joueur : ouvre la carte, entre dans le jardin, regarde la roue, s'émerveille, saute de joie
   const spr = spriteFor(P.winner), K = 2.2;
   const walkU = Math.min(1, Math.max(0, (t - S.MAP) / (S.WALK - S.MAP))), PY = t < S.MAP ? 1000 : PY0 + (PYc - PY0) * walkU + (t < S.MAP + .1 ? 0 : 0);
@@ -2577,9 +2686,26 @@ function drawSolo(c, P, t, R, now) {
   else if (t >= S.GIFT + .4) top = drawLPC(c, spr, 'jump', 2, Math.floor(now / 110) % 5, PX, py - Math.abs(Math.sin(now / 180)) * 8, K);
   else if (t >= S.BLANC && t < S.BLANC + 1.4) top = drawLPC(c, spr, 'emote', 0, Math.min(2, Math.floor((t - S.BLANC) * 4)), PX, py, K);
   else if (t >= S.MAP && t < S.WALK) top = drawLPC(c, spr, 'walk', 0, 1 + Math.floor(now / 90) % 8, PX, py, K);
+  else if (t >= S.WAVE && t < S.CHEST) { const tgt = foes.filter(f => f.alive).sort((a, b) => a.td - b.td)[0], fighting = tgt && t > tgt.td - .75;
+    const dir = !tgt ? 2 : Math.abs(tgt.x - PX) < 60 ? (tgt.y < PYc ? 0 : 2) : tgt.x < PX ? 1 : 3;
+    top = fighting ? drawLPC(c, spr, 'slash', dir, Math.floor(now / 75) % 6, PX, py, K) : drawLPC(c, spr, 'idle', dir, Math.floor(now / 400) % 2, PX, py, K); }
+  else if (t >= S.CHEST && t < S.ACT) top = t >= S.OPEN + .2 ? drawLPC(c, spr, 'emote', 2, 2, PX, py, K) : drawLPC(c, spr, 'idle', 0, 0, PX, py, K);
+  else if (t >= S.ACT && t < S.SPIN) top = drawLPC(c, spr, 'thrust', 0, Math.min(7, Math.floor((t - S.ACT) * 10)), PX, py, K);
   else if (t >= S.SPIN && idx >= 0) { const ip = soloTilePos(P, idx), dir = Math.abs(ip.x - PX) < 200 ? 0 : ip.x < PX ? 1 : 3; top = drawLPC(c, spr, 'idle', dir, Math.floor(now / 600) % 2, PX, py, K); }
   else top = drawLPC(c, spr, t < S.MAP ? 'emote' : 'idle', 0, t < S.MAP ? 1 : Math.floor(now / 600) % 2, PX, py, K);
   if (t >= S.MAP) nameTag(c, P.winner, PX, top - 6, 1.2);
+  // ennemis devant le joueur, fumée, dégâts
+  foes.filter(f => f.alive && f.y >= PYc).forEach(f => drawFoe(c, f.type, f.x, f.y, 1.15, now, Math.max(0, 1 - (f.td - t) / .15) * (f.td - t < .15 ? 1 : 0), f.x < PX ? 1 : -1));
+  foes.filter(f => !f.alive && f.q < .5).forEach(f => drawPoof(c, f.x, f.y, f.q / .5));
+  foes.filter(f => f.q > -.15 && f.q < .8).forEach(f => { const q = (f.q + .15) / .95, dmg = 1200 + Math.round(((f.x * 7 + f.td * 131) % 1) * 0) + Math.round(Math.abs(Math.sin(f.td * 9)) * 3800);
+    c.save(); c.globalAlpha = 1 - q; c.font = '900 40px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.lineWidth = 7; c.strokeStyle = '#2b1a10'; c.fillStyle = '#ffd36b'; c.strokeText(dmg, f.x, f.y - 90 - q * 60); c.fillText(dmg, f.x, f.y - 90 - q * 60); c.restore(); });
+  // bandeau de vague et carte « obtenu »
+  SOLO_VAGUES.forEach((v, i) => { const q = t - (S.WAVE + i * S.WD); if (q < 0 || q > 1.2) return; c.save(); c.globalAlpha = Math.min(1, q / .15) * (q > .9 ? 1 - (q - .9) / .3 : 1); c.font = '900 76px "Playfair Display", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineWidth = 12; c.strokeStyle = '#2b1a10'; c.strokeText(`VAGUE ${i + 1}/3`, 800, SOLO_C.cy - 250); c.fillStyle = '#ffdf8a'; c.fillText(`VAGUE ${i + 1}/3`, 800, SOLO_C.cy - 250); c.restore(); });
+  if (t >= S.OPEN + .5 && t < S.ACT) { const q = t - S.OPEN - .5, a = Math.min(1, q / .25) * (t > S.ACT - .4 ? (S.ACT - t) / .4 : 1); c.save(); c.globalAlpha = a; const bx = 800, by = SOLO_C.cy - 300;
+    c.fillStyle = 'rgba(30,22,14,.88)'; c.beginPath(); c.roundRect(bx - 290, by - 50, 580, 100, 16); c.fill(); c.strokeStyle = '#c99a3a'; c.lineWidth = 3; c.stroke();
+    drawMouchoir(c, bx - 225, by, .9); c.textAlign = 'left'; c.textBaseline = 'middle'; c.font = '600 24px Inter, system-ui, sans-serif'; c.fillStyle = '#e9d7a8'; c.fillText('Vous avez obtenu :', bx - 170, by - 18);
+    c.font = '800 34px Inter, system-ui, sans-serif'; c.fillStyle = '#fff'; c.fillText('Mouchoir en tissu ×1', bx - 170, by + 18); c.restore(); }
   // texte « CASE BLANCHE ! »
   if (t >= S.BLANC && t < S.BLANC + 1.8) { const q = t - S.BLANC; c.save(); c.globalAlpha = Math.min(1, q / .2) * (q > 1.4 ? 1 - (q - 1.4) / .4 : 1); c.font = '900 80px "Playfair Display", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.lineWidth = 12; c.strokeStyle = '#2b1a10'; c.strokeText('CASE BLANCHE !', 800, SOLO_C.cy - 60); c.fillStyle = '#fff8ea'; c.fillText('CASE BLANCHE !', 800, SOLO_C.cy - 60); c.restore(); }
