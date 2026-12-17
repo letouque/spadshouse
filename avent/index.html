@@ -2418,7 +2418,6 @@ function planSolo(d, nom) {
     { t: S.OPEN + .3, txt: `🧻 ${nom} obtient : Mouchoir en tissu. Encore un. Évidemment.` },
     { t: S.ACT, txt: `✨ ${nom} active le tirage : la roue des trésors s'illumine !` },
     { t: S.SPIN + .4, txt: '🎲 La roue tourne… et ralentit…' },
-    { t: S.STOP, txt: '😮 Elle s\'arrête… sur la mauvaise case ?!' },
     { t: S.BLANC, txt: '⬜ … ET ELLE REPART ! CASE BLANCHE : le trésor t\'attend !' },
     { t: S.LUTIN, txt: '🐸 Quelqu\'un sort de la lumière… en costume ?!' },
     { t: S.GIFT + .4, txt: `🎁 ${nom} reçoit son cadeau ! Joyeux Noël !` }];
@@ -2432,7 +2431,6 @@ function planSolo(d, nom) {
     draw: (c, t, R, now) => drawSolo(c, P, t, R, now),
     sound: (t, R, replay, now) => {
       const idx = soloIdx(P, t); if (t >= S.SPIN && R.si !== idx) { R.si = idx; tone(t < S.STOP ? 900 : 1100, 0, t < S.STOP ? .05 : .12, 'square', .06); }
-      if (!R.s0 && t >= S.STOP) { R.s0 = 1; boing(); }
       R.sh = R.sh || {};
       SOLO_VAGUES.forEach((v, i) => { const w0 = S.WAVE + i * S.WD; if (t >= w0 && !R.sh['v' + i]) { R.sh['v' + i] = 1; tone(220, 0, .18, 'sawtooth', .05); tone(330, .12, .18, 'sawtooth', .05); }
         v.ang.forEach((_, j) => { const k = `${i}|${j}`, td = soloMort(i, j); if (t >= td - .12 && !R.sh['h' + k]) { R.sh['h' + k] = 1; tone(140, 0, .08, 'square', .09); tone(90, .03, .12, 'triangle', .08); }
