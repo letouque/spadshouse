@@ -752,6 +752,10 @@
     {
       "nom": "Fauchor",
       "date": "2026-12-17"
+    },
+    {
+      "nom": "Santoryu",
+      "date": "2026-12-21"
     }
   ],
   "figes": {
@@ -1490,7 +1494,7 @@
       "lot": 7
     },
     "23": {
-      "gagnant": "Horus",
+      "gagnant": "Santoryu",
       "lot": 18
     },
     "24": {
@@ -1700,7 +1704,10 @@
         "32846",
         "49822"
       ],
-      "Horus": []
+      "Horus": [],
+      "Santoryu": [
+        "47965"
+      ]
     },
     "inconnus": {
       "T'irou": "collections privées sur le Lodestone",
