@@ -3087,11 +3087,15 @@ $('#resetOpened').onclick = () => { opened = new Set(); lsSet(LS_OPENED, []); re
 // Courriers des petits cadeaux : 5 envois (5, 10, 15, 20, 25 déc.), chacun avec les 5 cadeaux des jours précédents, pour tous les inscrits
 const COURRIERS = [5, 10, 15, 20, 25];
 const COURRIER_TEXTES = {
-  5: "Coucou {nom} !\nJ'ai 19 courriers à faire, les rennes refusent de m'aider et j'ai perdu mon bonnet. Mais ta hotte est là !\nSi tu croises un bonnet rouge, c'est le mien.\n— Le lutin des SPADS",
+  5: "Coucou {nom} !\nJ'ai 21 courriers à faire, les rennes refusent de m'aider et j'ai perdu mon bonnet. Mais ta hotte est là !\nSi tu croises un bonnet rouge, c'est le mien.\n— Le lutin des SPADS",
   10: "Re-coucou {nom} !\nJ'ai retrouvé mon bonnet… au milieu de la banquise. Plouf.\nTa hotte a survécu, elle. Garde-moi une bûche pour sécher mes chaussettes !\n— Le lutin des SPADS",
   15: "Salut {nom} !\nUn renne devait m'aider contre des carottes. Il a mangé les carottes, puis il est parti.\nSi tu as la fève, tu es roi ou reine des SPADS !\n— Le lutin des SPADS",
-  20: "Bonsoir {nom} !\nTempête sur Ishgard, 19 courriers et un chocolat chaud qui me faisait de l'œil… J'en ai bu la moitié, pardon.\nPlus qu'une tournée !\n— Le lutin des SPADS",
-  25: "JOYEUX NOËL {nom} !\nDernière tournée, avec ta part du jackpot : aujourd'hui, tout le monde gagne !\nMerci pour ce mois de folie. Moi, je dors jusqu'en janvier.\n— Le lutin des SPADS" };
+  20: "Bonsoir {nom} !\nTempête sur Ishgard, 21 courriers et un chocolat chaud qui me faisait de l'œil… J'en ai bu la moitié, pardon.\nPlus qu'une tournée !\n— Le lutin des SPADS",
+  25: "JOYEUX NOËL {nom} !\nDernière tournée, avec un 1er versement de ta part du jackpot ! La poste bloque à 1M, la suite arrive le 5 janvier.\nMerci pour ce mois de folie !\n— Le lutin des SPADS" };
+const LETTRE_SUITE = "Bonne année {nom} !\nComme promis, voici la suite de ta part du jackpot de Noël. Cette fois, tout y est !\nÀ très vite à la maison des SPADS.\n— Le lutin des SPADS (reposé)";
+const JP_MAX = 1000000;  // plafond de gils par courrier
+const jpPart = () => { const ben = jpBeneficiaires(data); return ben.length ? Math.floor(jpTotal(data) / ben.length) : 0; };
+const jpVersements = part => { const v = []; for (let r = part; r > 0; r -= JP_MAX) v.push(Math.min(JP_MAX, r)); return v; };
 const LETTRE_GAGNANT = "BRAVO {nom} !\nTu as gagné la case du {jour} décembre : {lot} !\nJ'ai couru, glissé et râlé, mais tout est là. Profite bien !\n— Le lutin des SPADS (fier de toi)";
 const longNom = () => (data.inscrits || []).map(i => i.nom || i).reduce((a, b) => b.length > a.length ? b : a, '');
 const gagTexte = () => (data.courrierTextes || {}).gagnant || LETTRE_GAGNANT;
@@ -3105,7 +3109,7 @@ function renderCourriers() {
     return `<button class="btn small ${r === crCur ? '' : 'ghost'}" data-cr="${r}">${r} déc. <span class="muted">${ok}/${n}</span></button>`; }).join(' ');
   $('#crTabs').querySelectorAll('[data-cr]').forEach(b => b.onclick = () => { crCur = +b.dataset.cr; renderCourriers(); });
   const r = crCur, days = [r - 4, r - 3, r - 2, r - 1, r], objs = days.map(d => ({ d, ...(data.cadeaux[d - 1] || {}) })).filter(o => o.nom);
-  const extra = r === 25 ? (() => { const ben = jpBeneficiaires(data), part = ben.length ? Math.floor(jpTotal(data) / ben.length) : 0; return `<li>💰 <b>${fmt(part)} gils</b> (part du jackpot)</li>`; })() : '';
+  const extra = r === 25 ? (() => { const part = jpPart(), v = jpVersements(part); return `<li>💰 <b>${fmt(v[0] || 0)} gils</b> : 1er versement du jackpot${v.length > 1 ? ` <span class="muted">(part totale ${fmt(part)} gils ; la suite, ${fmt(part - v[0])} gils, part le 5 janvier : voir « Lots des gagnants »)</span>` : ''}</li>`; })() : '';
   $('#crHead').innerHTML = `<div class="env"><div class="env-h"><span class="env-d">${r} déc.</span> <b>Contenu du courrier</b> <span class="muted">(jours ${days[0]} à ${days[4]})</span></div>
     <ul class="cr-objs">${objs.map(o => `<li>${o.icone ? `<img src="${esc(o.icone)}" alt="" width="24" height="24">` : '🎁'} ${esc(o.nom)} <span class="muted">(jour ${o.d})</span></li>`).join('')}${extra}</ul>
     <label class="muted">Texte de la lettre ({nom} = prénom du destinataire)</label><textarea id="crTxt" rows="7">${esc(crTexte(r))}</textarea>
@@ -3139,19 +3143,20 @@ function renderCourrier() {
   const tb = $('#admEnvois'); if (!tb) return;
   const all = computeDraws(data, 25), real = realOpenDay(), rows = [];
   for (let d = 1; d <= Math.min(real, 24); d++) { const r = all[d]; if (!r || r.vide) continue; const L = lot(r.lot); rows.push({ key: String(d), d, nom: r.gagnant, quoi: (L.objets || []).map(o => `${o.nom || ('#' + o.itemId)}${o.qte > 1 ? ' ×' + o.qte : ''}`), titre: L.nom }); }
-  if (real >= 25) { const ben = jpBeneficiaires(data), part = ben.length ? Math.floor(jpTotal(data) / ben.length) : 0; ben.forEach(n => rows.push({ key: '25|' + n, d: 25, nom: n, quoi: [`${fmt(part)} gils (part du jackpot)`], titre: 'Jackpot de Noël' })); }
+  if (real >= 25) { const ben = jpBeneficiaires(data), part = jpPart(), v = jpVersements(part);
+    v.forEach((g, k) => ben.forEach(n => rows.push({ key: k ? `25v${k + 1}|${n}` : '25|' + n, d: 25, v: k, nom: n, quoi: [`${fmt(g)} gils${v.length > 1 ? ` (versement ${k + 1}/${v.length} sur ${fmt(part)})` : ''}`], titre: k ? `Jackpot de Noël : suite (5 janvier)` : `Jackpot de Noël : 1er versement (25 déc.)` }))); }
   const E = data.envois || {}, done = rows.filter(x => (E[x.key] || {}).s === 'envoye').length, hide = $('#envHide').checked;
   $('#envProg').textContent = rows.length ? `· ${done} / ${rows.length} envoyés` : '';
   tb.innerHTML = rows.filter(x => !hide || (E[x.key] || {}).s !== 'envoye').map(x => { const e = E[x.key] || {}, m = membreDe(x.nom), full = m ? m[0] : x.nom;
     const items = x.quoi.length === 1 && normNom(x.quoi[0]) === normNom(x.titre) ? '' : `<ul>${x.quoi.map(q => `<li>${esc(q)}</li>`).join('')}</ul>`;
-    return `<div class="env env-${e.s || 'todo'}"><div class="env-h"><span class="env-d">${x.d === 25 ? '🎄 25' : 'Jour ' + x.d}</span> <b>${esc(x.nom)}</b> <span class="muted">${esc(full)}</span> <button class="btn small ghost" data-cp="${esc(full)}" title="Copier le nom complet pour le courrier">📋 nom</button>${x.d < 25 ? ` <button class="btn small ghost" data-cg="${esc(x.key)}" title="Copier la lettre du gagnant">📋 lettre</button>` : ''}</div>
+    return `<div class="env env-${e.s || 'todo'}"><div class="env-h"><span class="env-d">${x.d === 25 ? (x.v ? '🎆 5 janv.' : '🎄 25') : 'Jour ' + x.d}</span> <b>${esc(x.nom)}</b> <span class="muted">${esc(full)}</span> <button class="btn small ghost" data-cp="${esc(full)}" title="Copier le nom complet pour le courrier">📋 nom</button>${x.d < 25 || x.v ? ` <button class="btn small ghost" data-cg="${esc(x.key)}" title="Copier la lettre">📋 lettre</button>` : ''}</div>
       <div class="env-l">🎁 <b>${esc(x.titre)}</b>${items}</div>
       <div class="env-f"><select data-es="${esc(x.key)}" aria-label="Statut">${ENV_ST.map(([v, t]) => `<option value="${v}" ${(e.s || '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
       <input type="date" data-ed="${esc(x.key)}" value="${esc(e.date || '')}" aria-label="Envoyé le">
       <input type="text" data-en="${esc(x.key)}" value="${esc(e.note || '')}" placeholder="Note (facteur, remarque…)"></div></div>`; }).join('')
     || `<p class="muted">${rows.length ? 'Tout est envoyé 🎉' : 'Aucun lot tiré pour l\'instant.'}</p>`;
   envBind(tb, renderCourrier);
-  tb.querySelectorAll('[data-cg]').forEach(b => b.onclick = () => { const x = rows.find(r => r.key === b.dataset.cg); copyBtn(b, gagTexte().replace(/\{nom\}/g, x.nom).replace(/\{jour\}/g, x.d).replace(/\{lot\}/g, x.titre).replace(/\{contenu\}/g, x.quoi.join(', '))); });
+  tb.querySelectorAll('[data-cg]').forEach(b => b.onclick = () => { const x = rows.find(r => r.key === b.dataset.cg); if (x.v) return copyBtn(b, ((data.courrierTextes || {}).suite || LETTRE_SUITE).replace(/\{nom\}/g, x.nom)); copyBtn(b, gagTexte().replace(/\{nom\}/g, x.nom).replace(/\{jour\}/g, x.d).replace(/\{lot\}/g, x.titre).replace(/\{contenu\}/g, x.quoi.join(', '))); });
   const gt = $('#gagTxt'); if (gt && document.activeElement !== gt) gt.value = gagTexte();
   const gLen = () => { const n = Math.max(0, ...rows.filter(x => x.d < 25).map(x => gagTexte.call(null) && (gt.value || '').replace(/\{nom\}/g, x.nom).replace(/\{jour\}/g, x.d).replace(/\{lot\}/g, x.titre).replace(/\{contenu\}/g, x.quoi.join(', ')).length)); $('#gagLen').textContent = `${n} / 200 caractères (fiche la plus longue)`; $('#gagLen').style.color = n > 200 ? '#c62828' : ''; };
   if (gt) { gLen(); gt.oninput = gLen; }
