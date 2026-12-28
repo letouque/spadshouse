@@ -34,12 +34,16 @@ button:hover,select:hover{border-color:var(--mut)}:focus-visible{outline:2px sol
 .exp{background:var(--card);border-radius:12px;padding:20px}.exp .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
 .exp .go{background:var(--hot);color:#1b0f06;font-weight:700}.exp details{margin-top:8px}.exp summary{cursor:pointer;padding:6px 0}.exp ol{margin:4px 0;padding-left:22px;max-width:70ch}
 footer{margin-top:50px;color:var(--mut);font-size:.9rem}a{color:inherit}
+#al{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin-top:20px}#al button.on{border-color:var(--open);color:var(--open)}
+dialog{background:var(--card);color:var(--tx);border:2px solid var(--hot);border-radius:16px;padding:28px;max-width:min(460px,92vw)}dialog::backdrop{background:#000a}dialog h2{margin:0 0 8px;font-size:1.7rem}dialog p{white-space:pre-line;color:var(--mut);margin-bottom:20px}dialog button{background:var(--hot);color:#1b0f06;font-weight:700;width:100%}
 #caught li{display:flex;gap:14px;align-items:center;padding:6px 0}
 @media(max-width:720px){#next li{grid-template-columns:1fr auto;gap:2px 12px}#next .du{grid-row:2;grid-column:2;text-align:right}#next .cd{grid-row:1;grid-column:2}
 .cell{min-height:56px;align-items:center;padding:4px 0}.ev{display:none}.cnt{display:block;color:var(--mut)}.cnt.r{color:var(--hot)}.grid .d{padding:2px;text-align:center}.fish{grid-template-columns:1fr}}
 </style></head><body><main>
 <div class="top"><h1>Fenêtres de pêche FF14</h1><span>Éorzéa <span id="et"></span></span></div>
 <section class="hero" id="hero"></section>
+<div id="al"><button id="aon" aria-pressed="false">Activer les alertes sur ce PC</button><button id="atest">Tester</button><span class="mut" id="amsg" role="status"></span></div>
+<dialog id="pop" aria-labelledby="pt"><h2 id="pt"></h2><p id="pb"></p><button id="pstop">Arrêter</button></dialog>
 <h2>Les 10 prochaines, tous poissons confondus</h2><ul class="list" id="next"></ul>
 <div class="cal-h"><h2 id="mon"></h2><button id="prev" aria-label="5 semaines précédentes">←</button><button id="now">Aujourd’hui</button><button id="nxt" aria-label="5 semaines suivantes">→</button></div>
 <div class="grid" id="grid"></div><p class="mut" style="margin-top:8px"><span class="hot">En orange</span> : plus de 7 jours d’attente avant la fenêtre suivante du même poisson.</p><div id="day" aria-live="polite"></div>
@@ -106,7 +110,7 @@ function cal(){const y=M.getFullYear(),m=M.getMonth(),k0=M.getDate(),n=35,D=i=>n
  $('grid').innerHTML=h;
  const s=sel/1000,e=new Date(sel);e.setDate(e.getDate()+1);const L=group(act().flatMap(f=>between(f,s,e/1000)));
  $('day').innerHTML=`<b>${dL(s)}</b>`+(L.length?`<ul class="list">${L.map(g=>`<li>${hm(g.a)} à ${hm(g.b)} : <b>${names(g)}</b> <span class="mut">${g.fs[0].s}, ${g.fs[0].zn}</span></li>`).join('')}</ul>`:'<p class="mut">Aucune fenêtre ce jour-là.</p>')}
-function tick(){const t=now();if(t>=until&&H.length)return render();hero();
+function tick(){const t=now();alerts(t);if(t>=until&&H.length)return render();hero();
  document.querySelectorAll('[data-a]').forEach(e=>{const a=+e.dataset.a,o=t>=a;const s=o?'encore '+cd(e.dataset.b-t):'dans '+cd(a-t);if(e.textContent!=s)e.textContent=s;e.classList.toggle('ok',o)});
  const m=Math.floor(t*144/7/60);$('et').textContent=p2(Math.floor(m/60)%24)+':'+p2(m%60)}
 const expo=()=>{const t=now();return group(act().flatMap(f=>between(f,t,t+$('mo').value*86400)))};
@@ -123,5 +127,27 @@ $('prev').onclick=()=>{M=new Date(M.getFullYear(),M.getMonth(),M.getDate()-35);c
 $('now').onclick=()=>{M=mon();sel=new Date().setHours(0,0,0,0);cal()};
 $('grid').onclick=e=>{const c=e.target.closest('[data-d]');if(c){sel=+c.dataset.d;cal();document.querySelector(`[data-d="${sel}"]`).focus({preventScroll:true})}};
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const i=+b.dataset.id;done.has(i)?done.delete(i):done.add(i);save();render()});
-render();setInterval(tick,1000);
+// Alertes PC : son répété + notification système + fenêtre dans la page
+const LEADS=[[3600,'dans 1 heure'],[600,'dans 10 minutes'],[0,'c’est ouvert !']];
+let on=false,ac=null,ring=0,last=now();try{on=localStorage.getItem('peche-alertes')=='1'}catch(e){}
+const audio=()=>{try{ac=ac||new AudioContext();return ac.resume()}catch(e){return Promise.resolve()}};
+function chime(){if(!ac||ac.state!='running')return;[784,988,1319].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+i*.16;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.45,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.6);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.65)})}
+let note=null;
+function stop(){ring=0;if($('pop').open)$('pop').close();if(note){note.close();note=null}}
+function fire(title,body){stop();$('pt').textContent=title;$('pb').textContent=body;$('pop').showModal();ring=30;chime();
+ try{note=new Notification(title,{body,requireInteraction:true,tag:'peche-ff14'});note.onclick=()=>{window.focus();stop()}}catch(e){}}
+function alerts(t){const p=last;last=t;if(!on)return;const hit=[];
+ for(const g of H)for(const[l,s]of LEADS){const a=g.a-l;if(p<a&&a<=t&&t-a<300&&t<g.b)hit.push([names(g)+' : '+s,`${hm(g.a)} à ${hm(g.b)}, ${g.fs[0].s} (${g.fs[0].zn})\nAppât : ${g.fs[0].bait.join(' puis ')}`+(g.fs[0].pred.length?'\nAvant : '+g.fs[0].pred.map(pred).join(', '):'')])}
+ if(hit.length)fire(hit.map(h=>h[0]).join(' / '),hit.map(h=>h[1]).join('\n\n'))}
+function ui(){const N=window.Notification,b=$('aon');b.textContent=on?'Alertes activées':'Activer les alertes sur ce PC';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+ $('amsg').textContent=!on?'Son et pop-up 1 h avant, 10 min avant et à l’ouverture.':!ac||ac.state!='running'?'Clique n’importe où dans la page pour réactiver le son.':!N||N.permission!='granted'?'Son actif, mais les pop-up sont bloqués par le navigateur.':'Laisse cet onglet ouvert, même en arrière-plan.'}
+const perm=async()=>{try{if(Notification.permission=='default')await Notification.requestPermission()}catch(e){}};
+$('aon').onclick=async()=>{on=!on;try{localStorage.setItem('peche-alertes',on?'1':'0')}catch(e){}if(on){await audio();await perm()}else stop();ui()};
+$('atest').onclick=async()=>{await audio();await perm();fire('Test : ça mord !','Voilà à quoi ressemblera une alerte.');ui()};
+$('pstop').onclick=stop;$('pop').addEventListener('close',()=>{if(ring)stop()});
+document.addEventListener('click',()=>{if(on&&(!ac||ac.state!='running'))audio().then(ui)});
+const beat=()=>{tick();if(ring>0&&--ring%2==0)chime()};
+render();ui();
+// Un worker garde le rythme même quand l'onglet est en arrière-plan
+try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)'])));w.onmessage=beat;w.onerror=()=>setInterval(beat,1000)}catch(e){setInterval(beat,1000)}
 </script></body></html>
