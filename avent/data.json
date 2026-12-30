@@ -843,6 +843,44 @@
       "gagnant": "Senji",
       "lot": 9,
       "tour": 1
+    },
+    "18": {
+      "gagnant": "Fauchor",
+      "lot": 1,
+      "tour": 1
+    },
+    "19": {
+      "gagnant": "Yuinata",
+      "lot": 21,
+      "tour": 1
+    },
+    "20": {
+      "gagnant": "Lana",
+      "lot": 11,
+      "tour": 1
+    },
+    "21": {
+      "gagnant": "Myaou",
+      "lot": 5,
+      "tour": 2
+    },
+    "22": {
+      "gagnant": "Khal",
+      "lot": 7,
+      "tour": 2
+    },
+    "23": {
+      "gagnant": "Santoryu",
+      "lot": 18,
+      "tour": 2
+    },
+    "24": {
+      "gagnant": "T'irou",
+      "lot": 10,
+      "tour": 2
+    },
+    "25": {
+      "jackpot": true
     }
   },
   "jackpot": {
@@ -904,6 +942,29 @@
         "prix": 34500,
         "qte": 111
       }
+    ],
+    "beneficiaires": [
+      "Adeliah",
+      "Cugell",
+      "Eggelos",
+      "Ela",
+      "Eleiyn",
+      "Evilnaga",
+      "Fauchor",
+      "Felonia",
+      "Horus",
+      "Kami",
+      "Khal",
+      "Lana",
+      "Mayhem",
+      "Meme",
+      "Myaou",
+      "Oversu",
+      "Ruze",
+      "Santoryu",
+      "Senji",
+      "T'irou",
+      "Yuinata"
     ]
   },
   "portraits": {
@@ -1715,6 +1776,10 @@
     }
   },
   "envois": {
+    "1": {
+      "s": "envoye",
+      "date": "2026-12-30"
+    },
     "3": {
       "s": "envoye",
       "date": "2026-12-07"
